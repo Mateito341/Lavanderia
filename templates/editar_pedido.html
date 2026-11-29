@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block titulo %}Editar pedido {{ p.id|codigo }}{% endblock %}
+{% block contenido %}
+<h1>Editar pedido Nº {{ p.id|codigo }}</h1>
+<form method="post" class="tarjeta formulario">
+  <fieldset>
+    <legend>Cliente</legend>
+    <label>Nombre del cliente
+      <input name="cliente" list="lista-clientes" autocomplete="off" required value="{{ form.get('cliente', '') }}">
+    </label>
+    <datalist id="lista-clientes">
+      {% for c in clientes %}<option value="{{ c.nombre }} {{ c.apellido }} ({{ c.telefono }})">{% endfor %}
+    </datalist>
+    <small>Para cambiar de cliente, borrá el nombre y elegí otro de la lista.</small>
+  </fieldset>
+
+  {% include "_campos_pedido.html" %}
+
+  <p class="nota">El pago y la entrega se marcan con los botones del pedido. Si cambiás datos que figuran en la etiqueta, reimprimila.</p>
+
+  <div class="acciones">
+    <button class="boton grande" type="submit">Guardar cambios</button>
+    <a class="boton secundario" href="{{ url_for('pedido', pedido_id=p.id) }}">Cancelar</a>
+  </div>
+</form>
+
+<form method="post" action="{{ url_for('borrar_pedido', pedido_id=p.id) }}" class="zona-borrar"
+      onsubmit="return confirm('¿Borrar el pedido Nº {{ p.id|codigo }} de {{ p.nombre }} {{ p.apellido }}? Esto no se puede deshacer.');">
+  <button class="boton peligro">🗑 Borrar pedido</button>
+  <small>Usalo solo si el pedido se cargó por error. El número no se vuelve a usar.</small>
+</form>
+{% endblock %}

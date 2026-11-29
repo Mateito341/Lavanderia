@@ -1,27 +1,29 @@
-# Sistema de pedidos – Lavandería
+# Sistema de pedidos – La Celeste Lavandería
 
-Aplicación web mínima (Flask + SQLite) para registrar clientes y pedidos, imprimir etiquetas con código de barras, escanearlas y llevar el control de lo cobrado.
+Aplicación web mínima (Flask + SQLite) para registrar clientes y pedidos, imprimir etiquetas con código de barras, escanearlas y llevar el control de lo cobrado y entregado.
+
+📖 **[Manual de uso con capturas](docs/MANUAL.md)**: para quien atiende el mostrador.
 
 ## Funciones
 
 | Sección | Qué hace |
 |---|---|
-| **Nuevo pedido** | Cliente existente (buscador por nombre que muestra el teléfono) o cliente nuevo (nombre, apellido, teléfono). Categorías (varias), monto y ubicación. Al guardar abre la etiqueta y lanza la impresión. |
-| **Etiqueta** | Nº de pedido (único, ej. `000123`), código de barras Code128, cliente, teléfono, categorías, ubicación y monto. |
-| **Escanear / código** | El cursor ya está en el campo: se escanea con la pistola (o se escribe el número y Enter) y abre el pedido. |
-| **Detalle del pedido** | Todos los datos, botones **Pagado / No pagado** y **Entregado / No entregado**, cambiar ubicación y reimprimir la etiqueta. |
-| **Buscar cliente** | Por nombre, apellido o teléfono (sin importar tildes ni mayúsculas). Si hay varios con el mismo nombre se elige por teléfono. Muestra el pedido más reciente y su estado de pago, más el historial. |
-| **Ingresos** | Total bruto del mes elegido, cobrado y pendiente, y el resumen de los últimos 12 meses. |
-| **Inicio** | Pedidos pendientes (sin pagar o sin entregar) y los últimos cargados. |
+| **Inicio** | Lista "Para retirar" (no entregados), lista "Deben" (entregados sin pagar, con el total adeudado) y los últimos pedidos. |
+| **Nuevo pedido** | Cliente existente (buscador por nombre que muestra el teléfono) o cliente nuevo. Servicios (varios), monto, ubicación y observaciones. Al guardar abre la etiqueta y lanza la impresión. |
+| **Etiqueta** | Nº de pedido (único, ej. `000123`), código de barras Code128, cliente, servicios, observaciones, ubicación y monto. |
+| **Pedidos** | Todos los pedidos. Búsqueda por **un** campo (Nº de pedido, nombre, apellido o teléfono) y filtros de pago y entrega. Escanear la etiqueta abre el pedido. |
+| **Detalle del pedido** | "Entregar y cobrar" en un clic, o solo cobrar / solo entregar. Cambiar ubicación, reimprimir la etiqueta, editar o borrar. |
+| **Clientes** | Todos los clientes con lo que deben y los pedidos sin entregar. Página del cliente con el pedido más reciente y el historial. |
+| **Ingresos** | Facturado, cobrado y pendiente para un rango de meses, con detalle por mes. |
 
-El teléfono es único: no se pueden cargar dos clientes con el mismo teléfono (se guarda solo con dígitos).
+El teléfono es único y se normaliza: `+54 9 11 2345-6789`, `011 2345-6789` y `11 2345 6789` se guardan como `1123456789`.
 
 ## Configurar
 
 En `app.py`, al principio del archivo:
 
-- `CATEGORIAS`: las categorías de la lavandería (**ahora tiene valores de ejemplo**).
-- `UBICACIONES`: los lugares del local donde se guardan los pedidos (**ahora tiene valores de ejemplo**).
+- `CATEGORIAS`: los servicios (tomados del Google Form original).
+- `UBICACIONES`: las estanterías del local (Estantería 1 a 7).
 - `NOMBRE_LAVANDERIA`
 - `ETIQUETA_ANCHO_MM` / `ETIQUETA_ALTO_MM`: el tamaño del rollo de etiquetas (por defecto 60 × 40 mm).
 
@@ -93,3 +95,9 @@ Sirve si querés entrar desde cualquier lugar (por ejemplo, ver los ingresos des
 Los datos (SQLite) se guardan de forma permanente. Igual conviene descargar `lavanderia.db` de vez en cuando como backup.
 
 > Otras plataformas gratis (Render, Railway, Fly.io) no son buena idea para este caso: en el plan gratis borran el disco o "duermen" la app, y SQLite necesita un disco persistente.
+
+## Para desarrollo
+
+- **Pruebas:** `.venv/bin/python tests/prueba_app.py`. Usan una base temporal y no tocan `lavanderia.db`.
+- **Datos de prueba:** `.venv/bin/python datos_prueba.py` los carga y `--borrar` los quita. Son los clientes con teléfono `11555…`.
+- **Capturas del manual:** `.venv/bin/python docs/capturas.py` regenera `docs/img/` con datos ficticios. Requiere `pip install websocket-client pillow` y Google Chrome.

@@ -5,8 +5,14 @@
   <a class="boton grande secundario" href="{{ url_for('pedidos') }}">Buscar / escanear pedido</a>
 </div>
 
-<h2>Pendientes: sin pagar o sin entregar ({{ pendientes|length }})</h2>
-{% with pedidos = pendientes %}{% include "_tabla_pedidos.html" %}{% endwith %}
+<h2>Para retirar <span class="contador">{{ para_retirar|length }}</span></h2>
+<p class="nota">Ropa que todavía está en el local.</p>
+{% with pedidos = para_retirar %}{% include "_tabla_pedidos.html" %}{% endwith %}
+
+<h2>Deben <span class="contador no">{{ deben|length }}</span>
+  {% if deben %}<small class="total-deuda">Total {{ deben|sum(attribute='monto')|pesos }}</small>{% endif %}</h2>
+<p class="nota">Se llevaron la ropa sin pagar.</p>
+{% with pedidos = deben %}{% include "_tabla_pedidos.html" %}{% endwith %}
 
 <h2>Últimos pedidos</h2>
 {% with pedidos = recientes %}{% include "_tabla_pedidos.html" %}{% endwith %}

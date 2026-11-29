@@ -9,7 +9,7 @@
       <td><a href="{{ url_for('pedido', pedido_id=p.id) }}">{{ p.id|codigo }}</a></td>
       <td>{{ p.creado|fecha_corta }}</td>
       <td class="ajusta"><a href="{{ url_for('cliente', cliente_id=p.cliente_id) }}">{{ p.nombre }} {{ p.apellido }}</a></td>
-      <td class="ajusta">{{ p.categorias }}</td>
+      <td class="ajusta">{{ p.categorias }}{% if p.observaciones %} <span class="tiene-obs" title="{{ p.observaciones }}">📝</span>{% endif %}</td>
       <td>{{ p.ubicacion }}</td>
       <td class="num">{{ p.monto|pesos }}</td>
       <td>{{ chip_pago(p) }}</td>

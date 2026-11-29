@@ -1,0 +1,25 @@
+{# Servicios, monto, ubicación y observaciones. Espera `form`, `elegidas`, `categorias`, `ubicaciones`. #}
+<fieldset>
+  <legend>Servicios</legend>
+  <div class="checks">
+    {% for cat in categorias %}
+      <label class="check"><input type="checkbox" name="categorias" value="{{ cat }}" {% if cat in elegidas %}checked{% endif %}> {{ cat }}</label>
+    {% endfor %}
+  </div>
+</fieldset>
+
+<div class="fila-2">
+  <label>Monto ($)
+    <input name="monto" inputmode="decimal" required placeholder="Ej: 12500" value="{{ form.get('monto', '') }}">
+  </label>
+  <label>Ubicación
+    <select name="ubicacion" required>
+      <option value="">— Elegir —</option>
+      {% for u in ubicaciones %}<option {% if form.get('ubicacion') == u %}selected{% endif %}>{{ u }}</option>{% endfor %}
+    </select>
+  </label>
+</div>
+
+<label>Observaciones <span class="opcional">(opcional)</span>
+  <textarea name="observaciones" rows="2" maxlength="500">{{ form.get('observaciones', '') }}</textarea>
+</label>

@@ -6,6 +6,7 @@
   <title>{% block titulo %}{{ NOMBRE_LAVANDERIA }}{% endblock %}</title>
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='marca/icono-azul.png') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block head %}{% endblock %}
 </head>
 <body>
   <header class="barra">
@@ -14,10 +15,12 @@
       <span><b>{{ NOMBRE_LAVANDERIA|upper }}</b><small>LAVANDERÍA</small></span>
     </a>
     <nav>
-      <a href="{{ url_for('nuevo_pedido') }}">+ Nuevo pedido</a>
-      <a href="{{ url_for('pedidos') }}">Pedidos</a>
-      <a href="{{ url_for('clientes') }}">Clientes</a>
-      <a href="{{ url_for('ingresos') }}">Ingresos</a>
+      {% set ep = request.endpoint %}
+      <a href="{{ url_for('inicio') }}" {% if ep == 'inicio' %}class="activo"{% endif %}>Inicio</a>
+      <a href="{{ url_for('nuevo_pedido') }}" {% if ep == 'nuevo_pedido' %}class="activo"{% endif %}>+ Nuevo pedido</a>
+      <a href="{{ url_for('pedidos') }}" {% if ep in ('pedidos', 'pedido', 'editar_pedido', 'etiqueta') %}class="activo"{% endif %}>Pedidos</a>
+      <a href="{{ url_for('clientes') }}" {% if ep in ('clientes', 'cliente', 'editar_cliente') %}class="activo"{% endif %}>Clientes</a>
+      <a href="{{ url_for('ingresos') }}" {% if ep == 'ingresos' %}class="activo"{% endif %}>Ingresos</a>
       {% if login_activo and session.ok %}<a href="{{ url_for('logout') }}">Salir</a>{% endif %}
     </nav>
   </header>

@@ -27,7 +27,7 @@
   <div class="aviso error">No existe el pedido «{{ q }}»{% if pagado or entregado %} con esos filtros{% endif %}.</div>
 {% endif %}
 
-<p class="resumen">{{ cantidad }} pedido{{ '' if cantidad == 1 else 's' }} · Total {{ suma|pesos }} · Tocá un pedido para ver el detalle</p>
+<p class="resumen">{{ cantidad }} pedido{{ '' if cantidad == 1 else 's' }} · Tocá un pedido para ver el detalle</p>
 
 {% include "_tabla_pedidos.html" %}
 

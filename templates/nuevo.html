@@ -24,31 +24,11 @@
     <div id="bloque-nuevo" class="fila-3">
       <label>Nombre <input name="nombre" value="{{ form.get('nombre', '') }}"></label>
       <label>Apellido <input name="apellido" value="{{ form.get('apellido', '') }}"></label>
-      <label>Teléfono <input name="telefono" inputmode="tel" value="{{ form.get('telefono', '') }}"></label>
+      <label>Teléfono <input name="telefono" inputmode="numeric" placeholder="Ej: 3415551234" value="{{ form.get('telefono', '') }}"></label>
     </div>
   </fieldset>
 
-  <fieldset>
-    <legend>Servicios</legend>
-    {% set elegidas = form.getlist('categorias') if form.getlist is defined else [] %}
-    <div class="checks">
-      {% for cat in categorias %}
-        <label class="check"><input type="checkbox" name="categorias" value="{{ cat }}" {% if cat in elegidas %}checked{% endif %}> {{ cat }}</label>
-      {% endfor %}
-    </div>
-  </fieldset>
-
-  <div class="fila-2">
-    <label>Monto ($)
-      <input name="monto" inputmode="decimal" required placeholder="Ej: 12500" value="{{ form.get('monto', '') }}">
-    </label>
-    <label>Ubicación
-      <select name="ubicacion" required>
-        <option value="">— Elegir —</option>
-        {% for u in ubicaciones %}<option {% if form.get('ubicacion') == u %}selected{% endif %}>{{ u }}</option>{% endfor %}
-      </select>
-    </label>
-  </div>
+  {% include "_campos_pedido.html" %}
 
   <label class="check"><input type="checkbox" name="pagado" value="1" {% if form.get('pagado') %}checked{% endif %}> Ya está pagado</label>
 

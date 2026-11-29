@@ -84,6 +84,7 @@ CREATE TABLE IF NOT EXISTS pedidos (
     ubicacion   TEXT NOT NULL,
     pagado      INTEGER NOT NULL DEFAULT 0,
     entregado   INTEGER NOT NULL DEFAULT 0,
+    observaciones TEXT NOT NULL DEFAULT '',
     creado      TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_pedidos_cliente ON pedidos(cliente_id);
@@ -116,11 +117,13 @@ def cerrar_db(_exc):
 def init_db():
     conn = sqlite3.connect(DB_PATH)
     conn.executescript(SCHEMA)
-    # Bases creadas antes de agregar "entregado"
+    # Bases creadas antes de agregar columnas nuevas
     columnas = [fila[1] for fila in conn.execute("PRAGMA table_info(pedidos)")]
-    if "entregado" not in columnas:
-        conn.execute("ALTER TABLE pedidos ADD COLUMN entregado INTEGER NOT NULL DEFAULT 0")
-        conn.commit()
+    for nombre, definicion in (("entregado", "INTEGER NOT NULL DEFAULT 0"),
+                               ("observaciones", "TEXT NOT NULL DEFAULT ''")):
+        if nombre not in columnas:
+            conn.execute(f"ALTER TABLE pedidos ADD COLUMN {nombre} {definicion}")
+    conn.commit()
     conn.close()
 
 
@@ -141,7 +144,19 @@ def ahora():
 
 
 def limpiar_telefono(tel):
-    return re.sub(r"\D", "", tel or "")
+    """Deja el número nacional de 10 dígitos (código de área + número).
+
+    '+54 9 11 2345-6789', '+54 11 2345 6789', '011 2345-6789' y '11 2345 6789'
+    quedan todos como '1123456789'.
+    """
+    d = re.sub(r"\D", "", tel or "")
+    if d.startswith("549") and len(d) == 13:
+        d = d[3:]
+    elif d.startswith("54") and len(d) == 12:
+        d = d[2:]
+    if d.startswith("0") and len(d) == 11:
+        d = d[1:]
+    return d
 
 
 def parsear_monto(texto):
@@ -237,17 +252,53 @@ def logout():
 
 @app.route("/")
 def inicio():
-    pendientes = db().execute(
-        PEDIDO_SQL + " WHERE p.pagado = 0 OR p.entregado = 0 ORDER BY p.id DESC").fetchall()
+    # Ropa todavía en el local (pagada o no)
+    para_retirar = db().execute(
+        PEDIDO_SQL + " WHERE p.entregado = 0 ORDER BY p.id DESC").fetchall()
+    # Se la llevaron sin pagar
+    deben = db().execute(
+        PEDIDO_SQL + " WHERE p.entregado = 1 AND p.pagado = 0 ORDER BY p.id DESC").fetchall()
     recientes = db().execute(
         PEDIDO_SQL + " ORDER BY p.id DESC LIMIT 15").fetchall()
-    return render_template("inicio.html", pendientes=pendientes, recientes=recientes)
+    return render_template("inicio.html", para_retirar=para_retirar, deben=deben,
+                           recientes=recientes)
+
+
+def todos_los_clientes():
+    return db().execute("SELECT * FROM clientes ORDER BY nombre, apellido").fetchall()
+
+
+def cliente_de_lista(texto):
+    """Id del cliente elegido en el buscador ("Nombre Apellido (telefono)"), o None."""
+    m = re.search(r"\((\d+)\)\s*$", texto or "")
+    fila = m and db().execute(
+        "SELECT id FROM clientes WHERE telefono = ?", (m.group(1),)).fetchone()
+    return fila["id"] if fila else None
+
+
+def leer_detalle(form, errores):
+    """Valida servicios, monto, ubicación y observaciones del formulario."""
+    elegidas = form.getlist("categorias")
+    categorias = [c for c in CATEGORIAS if c in elegidas]  # siempre en el orden de la lista
+    if not categorias:
+        errores.append("Elegí al menos un servicio.")
+    monto = parsear_monto(form.get("monto"))
+    if monto is None:
+        errores.append("El monto no es válido.")
+    ubicacion = form.get("ubicacion", "")
+    if ubicacion not in UBICACIONES:
+        errores.append("Elegí una ubicación.")
+    return {"categorias": ", ".join(categorias), "monto": monto, "ubicacion": ubicacion,
+            "observaciones": form.get("observaciones", "").strip()[:500]}
+
+
+def monto_para_formulario(valor):
+    return f"{valor:.0f}" if valor == int(valor) else f"{valor:.2f}".replace(".", ",")
 
 
 @app.route("/pedidos/nuevo", methods=["GET", "POST"])
 def nuevo_pedido():
-    clientes = db().execute(
-        "SELECT * FROM clientes ORDER BY nombre, apellido").fetchall()
+    clientes = todos_los_clientes()
     form = request.form
 
     if request.method == "POST":
@@ -268,29 +319,16 @@ def nuevo_pedido():
                         f"El teléfono {telefono} ya pertenece a {existente['nombre']} "
                         f"{existente['apellido']}. Elegilo como cliente existente.")
         else:
-            # El valor del buscador termina en "(telefono)"
-            m = re.search(r"\((\d+)\)\s*$", form.get("cliente", ""))
-            fila = m and db().execute(
-                "SELECT id FROM clientes WHERE telefono = ?", (m.group(1),)).fetchone()
-            if fila:
-                cliente_id = fila["id"]
-            else:
+            cliente_id = cliente_de_lista(form.get("cliente"))
+            if cliente_id is None:
                 errores.append("Elegí un cliente de la lista (o marcá 'Cliente nuevo').")
 
-        categorias = [c for c in form.getlist("categorias") if c in CATEGORIAS]
-        if not categorias:
-            errores.append("Elegí al menos una categoría.")
-        monto = parsear_monto(form.get("monto"))
-        if monto is None:
-            errores.append("El monto no es válido.")
-        ubicacion = form.get("ubicacion", "")
-        if ubicacion not in UBICACIONES:
-            errores.append("Elegí una ubicación.")
-
+        d = leer_detalle(form, errores)
         if errores:
             for e in errores:
                 flash(e, "error")
             return render_template("nuevo.html", clientes=clientes, form=form,
+                                   elegidas=form.getlist("categorias"),
                                    categorias=CATEGORIAS, ubicaciones=UBICACIONES)
 
         conn = db()
@@ -300,14 +338,14 @@ def nuevo_pedido():
                 (nombre, apellido, telefono, ahora()))
             cliente_id = cur.lastrowid
         cur = conn.execute(
-            "INSERT INTO pedidos (cliente_id, categorias, monto, ubicacion, pagado, creado)"
-            " VALUES (?,?,?,?,?,?)",
-            (cliente_id, ", ".join(categorias), monto, ubicacion,
+            "INSERT INTO pedidos (cliente_id, categorias, monto, ubicacion, observaciones,"
+            " pagado, creado) VALUES (?,?,?,?,?,?,?)",
+            (cliente_id, d["categorias"], d["monto"], d["ubicacion"], d["observaciones"],
              1 if form.get("pagado") else 0, ahora()))
         conn.commit()
         return redirect(url_for("etiqueta", pedido_id=cur.lastrowid, imprimir=1))
 
-    return render_template("nuevo.html", clientes=clientes, form={},
+    return render_template("nuevo.html", clientes=clientes, form={}, elegidas=[],
                            categorias=CATEGORIAS, ubicaciones=UBICACIONES)
 
 
@@ -363,16 +401,16 @@ def pedidos():
             params.append(1 if valor == "si" else 0)
     where = (" WHERE " + " AND ".join(condiciones)) if condiciones else ""
 
-    total = db().execute(
-        "SELECT COUNT(*), COALESCE(SUM(p.monto), 0) FROM pedidos p"
-        " JOIN clientes c ON c.id = p.cliente_id" + where, params).fetchone()
+    cantidad = db().execute(
+        "SELECT COUNT(*) FROM pedidos p JOIN clientes c ON c.id = p.cliente_id" + where,
+        params).fetchone()[0]
     filas = db().execute(
         PEDIDO_SQL + where + " ORDER BY p.id DESC LIMIT ? OFFSET ?",
         params + [POR_PAGINA, (pagina - 1) * POR_PAGINA]).fetchall()
     return render_template("pedidos.html", pedidos=filas, q=q, por=por,
                            buscar_por=BUSCAR_POR, pagado=pagado,
-                           entregado=entregado, pagina=pagina, cantidad=total[0],
-                           suma=total[1], paginas=max((total[0] - 1) // POR_PAGINA + 1, 1))
+                           entregado=entregado, pagina=pagina, cantidad=cantidad,
+                           paginas=max((cantidad - 1) // POR_PAGINA + 1, 1))
 
 
 @app.route("/pedidos/<int:pedido_id>")
@@ -382,6 +420,57 @@ def pedido(pedido_id):
         "SELECT * FROM pedidos WHERE cliente_id = ? AND id != ? ORDER BY id DESC",
         (p["cliente_id"], pedido_id)).fetchall()
     return render_template("pedido.html", p=p, otros=otros, ubicaciones=UBICACIONES)
+
+
+@app.route("/pedidos/<int:pedido_id>/editar", methods=["GET", "POST"])
+def editar_pedido(pedido_id):
+    p = obtener_pedido(pedido_id)
+    if request.method == "POST":
+        form = request.form
+        errores = []
+        cliente_id = cliente_de_lista(form.get("cliente"))
+        if cliente_id is None:
+            errores.append("Elegí un cliente de la lista.")
+        d = leer_detalle(form, errores)
+        if not errores:
+            db().execute(
+                "UPDATE pedidos SET cliente_id=?, categorias=?, monto=?, ubicacion=?,"
+                " observaciones=? WHERE id=?",
+                (cliente_id, d["categorias"], d["monto"], d["ubicacion"],
+                 d["observaciones"], pedido_id))
+            db().commit()
+            flash(f"Pedido {codigo_pedido(pedido_id)} actualizado", "ok")
+            return redirect(url_for("pedido", pedido_id=pedido_id))
+        for e in errores:
+            flash(e, "error")
+        elegidas = form.getlist("categorias")
+    else:
+        form = {"cliente": f"{p['nombre']} {p['apellido']} ({p['telefono']})",
+                "monto": monto_para_formulario(p["monto"]),
+                "ubicacion": p["ubicacion"], "observaciones": p["observaciones"]}
+        elegidas = p["categorias"].split(", ")
+    return render_template("editar_pedido.html", p=p, form=form, elegidas=elegidas,
+                           clientes=todos_los_clientes(),
+                           categorias=CATEGORIAS, ubicaciones=UBICACIONES)
+
+
+@app.route("/pedidos/<int:pedido_id>/borrar", methods=["POST"])
+def borrar_pedido(pedido_id):
+    p = obtener_pedido(pedido_id)
+    db().execute("DELETE FROM pedidos WHERE id = ?", (pedido_id,))
+    db().commit()
+    flash(f"Pedido {codigo_pedido(pedido_id)} de {p['nombre']} {p['apellido']} borrado", "ok")
+    return redirect(url_for("cliente", cliente_id=p["cliente_id"]))
+
+
+@app.route("/pedidos/<int:pedido_id>/entregar-y-cobrar", methods=["POST"])
+def entregar_y_cobrar(pedido_id):
+    obtener_pedido(pedido_id)
+    db().execute("UPDATE pedidos SET pagado = 1, entregado = 1 WHERE id = ?", (pedido_id,))
+    db().commit()
+    flash(f"Pedido {codigo_pedido(pedido_id)}: ENTREGADO y PAGADO", "ok")
+    volver = request.form.get("volver", "")
+    return redirect(volver if volver.startswith("/") else url_for("pedido", pedido_id=pedido_id))
 
 
 ESTADOS = {"pagado": ("PAGADO", "NO pagado"), "entregado": ("ENTREGADO", "NO entregado")}

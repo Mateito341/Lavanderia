@@ -20,6 +20,7 @@
       <dt>Fecha</dt><dd>{{ p.creado|fecha }}</dd>
       <dt>Servicios</dt><dd>{{ p.categorias }}</dd>
       <dt>Monto</dt><dd class="monto">{{ p.monto|pesos }}</dd>
+      {% if p.observaciones %}<dt>Observaciones</dt><dd class="observaciones">{{ p.observaciones }}</dd>{% endif %}
       <dt>Ubicación</dt><dd>{{ p.ubicacion }}</dd>
     </dl>
     <div class="acciones">
