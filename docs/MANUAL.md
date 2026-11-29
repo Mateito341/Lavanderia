@@ -34,6 +34,7 @@ Este manual tiene dos partes:
 17. [Cerrar o reiniciar el sistema](#17-cerrar-o-reiniciar-el-sistema)
 18. [Impresora y lector de códigos](#18-impresora-y-lector-de-códigos)
 19. [Problemas técnicos](#19-problemas-técnicos)
+20. [Actualizar desde otra computadora (SSH)](#20-actualizar-desde-otra-computadora-ssh)
 
 ---
 
@@ -253,6 +254,8 @@ No. Cada pedido se guarda en el momento en que tocás el botón. Además, el sis
 
 Esta parte es para quien instala y mantiene el sistema. Quien atiende el mostrador no la necesita.
 
+**Código del sistema y versiones nuevas:** https://github.com/Mateito341/Lavanderia
+
 ## 11. Antes de empezar
 
 ### F5: recargar la pantalla
@@ -268,7 +271,8 @@ Todo vive en la carpeta donde se instaló, por ejemplo `C:\LaCeleste`:
 | `lavanderia.db` | **La base de datos**: todos los clientes y pedidos. |
 | `backups\` | Copias de seguridad diarias en esta PC. |
 | `logs\servidor.log` | Registro del sistema; sirve para ver errores. |
-| `instalar.bat` | Instalador: se ejecuta la primera vez y después de cada actualización. |
+| `instalar.bat` | Instalador: se ejecuta una sola vez, al instalar. |
+| `actualizar.bat` | Actualiza a la última versión (ver [sección 13](#13-actualizar-el-sistema)). |
 | `configuracion.json` | *(Opcional)* Otra carpeta de Drive para las copias. |
 | `.venv\` | Python y las librerías del sistema. No se toca. |
 
@@ -289,7 +293,7 @@ Se abre una ventana negra que ya está en la carpeta correcta. Los comandos se c
 
 **Antes:** instalá **Google Drive para escritorio** (drive.google.com/download) e iniciá sesión con la cuenta donde se van a guardar las copias. Al terminar, en *Este equipo* aparece una unidad "Google Drive" (por ejemplo `D:` o `G:`).
 
-1. Descargá el sistema: en la página de GitHub del proyecto, botón verde **Code → Download ZIP**.
+1. Descargá el sistema: **[Lavanderia-main.zip](https://github.com/Mateito341/Lavanderia/archive/refs/heads/main.zip)**. También se puede bajar desde la página del proyecto, https://github.com/Mateito341/Lavanderia, con el botón verde **Code → Download ZIP**.
 2. Clic derecho en el ZIP → **Extraer todo…** → escribí `C:\` → **Extraer**. Se crea `C:\Lavanderia-main`.
 3. Renombrá esa carpeta a **`LaCeleste`**. Tiene que quedar `C:\LaCeleste\instalar.bat`.
     - Puede ir en otra carpeta, siempre que sea fija y **no** esté dentro de OneDrive, Google Drive, el Escritorio, Documentos ni "Archivos de programa".
@@ -315,14 +319,26 @@ Se abre una ventana negra que ya está en la carpeta correcta. Los comandos se c
 
 ## 13. Actualizar el sistema
 
-Cuando haya una versión nueva:
+Cuando haya una versión nueva, conviene hacerlo **fuera del horario de atención**, porque el sistema se cierra unos segundos.
 
-1. Descargá el ZIP nuevo desde GitHub (**Code → Download ZIP**) y extraelo en cualquier lugar.
-2. Abrí la carpeta extraída (`Lavanderia-main`), seleccioná **todo** lo de adentro y copialo **encima** de `C:\LaCeleste`. Cuando pregunte, elegí **Reemplazar los archivos en el destino**.
-3. Doble clic en **`instalar.bat`**, para que instale lo que haga falta de la versión nueva.
-4. **Reiniciá la PC** y abrí el sistema con el ícono. Así arranca con la versión nueva.
+1. En la carpeta `C:\LaCeleste`, doble clic en **`actualizar.bat`**.
+2. Se abre una ventana negra que hace todo solo:
+    - guarda una copia de los datos (`antes-de-actualizar-…`);
+    - descarga la última versión desde GitHub;
+    - cierra el sistema si estaba abierto;
+    - reemplaza los archivos, sin tocar la base de datos, las copias ni la configuración;
+    - instala lo que haga falta.
+3. Tiene que terminar con **"Listo: La Celeste quedó actualizada"**, en verde. Apretá una tecla para cerrar la ventana.
+4. Abrí el sistema con el ícono **La Celeste**. Si la ventana del sistema había quedado abierta, cerrala y abrila de nuevo con el ícono.
 
-> **Los datos no se pierden:** la base de datos, las copias y la configuración no vienen en el ZIP, así que no se pisan. Igual, es buena costumbre [forzar una copia](#15-forzar-y-verificar-una-copia) antes de actualizar.
+> Si algo sale mal a mitad de camino, los datos no se tocan. Además queda la copia `antes-de-actualizar-…`, que se puede [restaurar](#16-restaurar-una-copia).
+
+### Sin el script (a mano)
+
+1. Descargá la última versión: **[Lavanderia-main.zip](https://github.com/Mateito341/Lavanderia/archive/refs/heads/main.zip)**.
+2. Extraelo, abrí la carpeta `Lavanderia-main`, seleccioná **todo** lo de adentro y copialo **encima** de `C:\LaCeleste`. Cuando pregunte, elegí **Reemplazar los archivos en el destino**.
+3. Doble clic en **`instalar.bat`**.
+4. Reiniciá la PC y abrí el sistema con el ícono.
 
 ---
 
@@ -457,3 +473,49 @@ Borrá la carpeta `.venv` de adentro y ejecutá `instalar.bat` de nuevo.
 
 **La PC se rompió o hay que cambiarla.**
 En la PC nueva: [instalá el sistema](#12-instalar-por-primera-vez) con la misma cuenta de Google Drive y después [restaurá](#16-restaurar-una-copia) la copia más nueva, que va a aparecer en la lista desde Drive.
+
+---
+
+## 20. Actualizar desde otra computadora (SSH)
+
+Sirve para actualizar o revisar el sistema **sin ir al local**, desde otra computadora. Se usan dos herramientas gratuitas:
+
+- **Servidor OpenSSH**, que viene con Windows: permite conectarse y escribir comandos en la PC del negocio.
+- **Tailscale**: conecta las dos computadoras de forma segura aunque estén en lugares distintos, sin tocar el router.
+
+### Preparación (una sola vez, en la PC del negocio)
+
+1. *Configuración → Sistema → Características opcionales → Agregar una característica* → buscá **Servidor OpenSSH** e instalalo.
+2. Abrí **PowerShell como administrador** (clic derecho en Inicio → *Terminal (Administrador)*) y ejecutá:
+
+        Start-Service sshd
+        Set-Service sshd -StartupType Automatic
+
+3. Instalá **Tailscale** (tailscale.com/download) e iniciá sesión. Hacé lo mismo en tu computadora, **con la misma cuenta**. Cada computadora recibe un nombre fijo, por ejemplo `pc-lavanderia`.
+4. *(Recomendado)* Entrar con una clave SSH en vez de la contraseña de Windows. Copiá tu clave pública (`id_ed25519.pub`) en la PC del negocio:
+    - si el usuario de Windows es **administrador**: en `C:\ProgramData\ssh\administrators_authorized_keys`;
+    - si no lo es: en `C:\Users\<usuario>\.ssh\authorized_keys`.
+
+> No abras el puerto 22 del router hacia internet: con Tailscale no hace falta, y es mucho más seguro.
+
+### Actualizar
+
+Desde tu computadora:
+
+```
+ssh <usuario>@pc-lavanderia "powershell -NoProfile -ExecutionPolicy Bypass -File C:\LaCeleste\actualizar.ps1"
+```
+
+Hace lo mismo que el doble clic en `actualizar.bat`: guarda una copia, descarga, cierra el sistema y actualiza. **Avisá en el local**, o hacelo fuera de horario, porque quien esté usando el sistema va a tener que volver a tocar el ícono.
+
+### Otros comandos útiles por SSH
+
+| Para… | Comando (después de `ssh <usuario>@pc-lavanderia`) |
+|---|---|
+| Ver si la copia de hoy se hizo | `cd C:\LaCeleste && .venv\Scripts\python.exe respaldo.py` |
+| Ver los últimos errores | `powershell Get-Content C:\LaCeleste\logs\servidor.log -Tail 30` |
+| Restaurar una copia | `cd C:\LaCeleste && .venv\Scripts\python.exe respaldo.py restaurar` |
+| Reiniciar la PC | `shutdown /r /t 0` |
+
+> El sistema no se puede **abrir** por SSH, porque se cerraría al desconectarte. Después de actualizar o reiniciar, quien esté en el local lo abre con el ícono.
+

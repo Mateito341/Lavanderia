@@ -107,6 +107,25 @@ def contar(db_path):
         con.close()
 
 
+def guardar_resguardo(db_path, motivo):
+    """Copia de lo actual en backups/antes-de-<motivo>-<fecha_hora>.db.gz (None si no hay base).
+
+    Estas copias no se borran solas y aparecen en la lista para restaurar.
+    """
+    if not os.path.exists(db_path):
+        return None
+    carpeta = carpeta_local(db_path)
+    os.makedirs(carpeta, exist_ok=True)
+    marca = datetime.now().strftime("%Y-%m-%d_%H%M%S")
+    resguardo = os.path.join(carpeta, f"antes-de-{motivo}-{marca}.db.gz")
+    n = 2
+    while os.path.exists(resguardo):  # nunca pisar otro resguardo (ni la copia a restaurar)
+        resguardo = os.path.join(carpeta, f"antes-de-{motivo}-{marca}-{n}.db.gz")
+        n += 1
+    crear_copia(db_path, resguardo)
+    return resguardo
+
+
 def restaurar(ruta_gz, db_path):
     """Reemplaza el contenido de la base por el de una copia.
 
@@ -117,17 +136,7 @@ def restaurar(ruta_gz, db_path):
     v = verificar(ruta_gz)
     if not v["ok"]:
         raise ValueError(f"la copia no sirve: {v['error']}")
-    carpeta = carpeta_local(db_path)
-    os.makedirs(carpeta, exist_ok=True)
-    resguardo = None
-    if os.path.exists(db_path):
-        marca = datetime.now().strftime("%Y-%m-%d_%H%M%S")
-        resguardo = os.path.join(carpeta, f"antes-de-restaurar-{marca}.db.gz")
-        n = 2
-        while os.path.exists(resguardo):  # nunca pisar otro resguardo (ni la copia a restaurar)
-            resguardo = os.path.join(carpeta, f"antes-de-restaurar-{marca}-{n}.db.gz")
-            n += 1
-        crear_copia(db_path, resguardo)
+    resguardo = guardar_resguardo(db_path, "restaurar")
     fd, temporal = tempfile.mkstemp(suffix=".db")
     os.close(fd)
     try:
@@ -210,13 +219,13 @@ def leer_estado(db_path):
 
 def copias_disponibles(db_path, drive=...):
     """Copias para elegir: las de la PC y las de Drive (sin repetir), de la más nueva
-    a la más vieja. Incluye los resguardos "antes-de-restaurar"."""
+    a la más vieja. Incluye los resguardos "antes-de-restaurar" y "antes-de-actualizar"."""
     drive = carpeta_drive() if drive is ... else drive
     encontradas = {}
     for carpeta in (carpeta_local(db_path), drive):
         if carpeta and os.path.isdir(carpeta):
             for n in os.listdir(carpeta):
-                if n.endswith(".db.gz") and (PATRON.match(n) or n.startswith("antes-de-restaurar")):
+                if n.endswith(".db.gz") and (PATRON.match(n) or n.startswith("antes-de-")):
                     encontradas.setdefault(n, os.path.join(carpeta, n))  # primero la de la PC
     return [encontradas[n] for n in sorted(encontradas, key=lambda n: os.path.getmtime(encontradas[n]),
                                             reverse=True)]
@@ -285,11 +294,20 @@ if __name__ == "__main__":
     # python respaldo.py verificar ARCHIVO     → revisa una copia cualquiera (.db.gz)
     # python respaldo.py restaurar             → elegir de una lista numerada y restaurar
     # python respaldo.py restaurar ARCHIVO     → vuelve la base a esa copia (pide confirmación)
+    # python respaldo.py antes-de-actualizar   → resguardo de lo actual (lo usa actualizar.ps1)
     import sys
     if len(sys.argv) >= 3 and sys.argv[1] == "verificar":
         ok = all([mostrar_verificacion(r) for r in sys.argv[2:]])
         sys.exit(0 if ok else 1)
     from app import DB_PATH
+    if len(sys.argv) == 2 and sys.argv[1] == "antes-de-actualizar":
+        ruta = guardar_resguardo(DB_PATH, "actualizar")
+        if ruta and not verificar(ruta)["ok"]:
+            print("✗ No se pudo guardar una copia sana de los datos. No actualices.")
+            sys.exit(1)
+        print(f"✔ Copia de los datos guardada: {os.path.basename(ruta)}" if ruta
+              else "No hay datos todavía (instalación nueva).")
+        sys.exit(0)
     if len(sys.argv) in (2, 3) and sys.argv[1] == "restaurar":
         ruta = sys.argv[2] if len(sys.argv) == 3 else elegir_copia(DB_PATH)
         sys.exit(0 if ruta and restaurar_con_confirmacion(ruta, DB_PATH) else 1)

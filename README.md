@@ -31,7 +31,7 @@ En `app.py`, al principio del archivo:
 
 **Antes:** instalar **Google Drive para escritorio** (drive.google.com/download) e iniciar sesión con la cuenta donde se quieren guardar las copias de seguridad.
 
-1. En GitHub: **Code → Download ZIP**. Descomprimir en una carpeta fija, por ejemplo `C:\LaCeleste`.
+1. Descargar [Lavanderia-main.zip](https://github.com/Mateito341/Lavanderia/archive/refs/heads/main.zip) (o en GitHub: **Code → Download ZIP**). Descomprimir en una carpeta fija, por ejemplo `C:\LaCeleste`.
 2. Doble clic en **`instalar.bat`**. Si Windows muestra "Windows protegió su PC", tocar *Más información → Ejecutar de todas formas*. El instalador:
    - instala Python si no está (con `winget`; si no se puede, avisa que hay que instalarlo desde python.org);
    - instala las dependencias;
@@ -71,7 +71,23 @@ Si la copia es de una versión anterior del sistema, se adapta sola.
 
 ### Actualizar el sistema
 
-Descargar el ZIP nuevo y copiar sus archivos **encima** de los de `C:\LaCeleste`. La base (`lavanderia.db`), las copias y la configuración no vienen en el ZIP, así que no se pisan. Después ejecutar `instalar.bat` de nuevo para que instale las dependencias nuevas.
+Doble clic en **`actualizar.bat`**. El script:
+
+1. guarda una copia de los datos (`backups\antes-de-actualizar-*.db.gz`);
+2. baja la última versión de GitHub;
+3. cierra el sistema si estaba abierto;
+4. copia los archivos nuevos (la base, las copias y la configuración no vienen en el ZIP);
+5. instala las dependencias.
+
+Después se abre el sistema con el ícono.
+
+**Desde otra computadora:** con el Servidor OpenSSH de Windows y [Tailscale](https://tailscale.com):
+
+```
+ssh usuario@pc-lavanderia "powershell -NoProfile -ExecutionPolicy Bypass -File C:\LaCeleste\actualizar.ps1"
+```
+
+La preparación paso a paso está en la sección 20 del [manual](docs/MANUAL.md#20-actualizar-desde-otra-computadora-ssh).
 
 ### Variables de entorno opcionales
 

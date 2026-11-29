@@ -282,6 +282,12 @@ shutil_copy = __import__("shutil").copy
 shutil_copy(local, solo_drive)
 assert solo_drive in respaldo.copias_disponibles(DB, drive=drive)
 os.remove(solo_drive)
+# resguardo antes de actualizar: aparece en la lista para restaurar
+r = subprocess.run([sys.executable, os.path.join(RAIZ, "respaldo.py"), "antes-de-actualizar"],
+                   capture_output=True, text=True, cwd=RAIZ, env=dict(os.environ, DB_PATH=DB))
+assert r.returncode == 0 and "antes-de-actualizar-" in r.stdout, r.stdout + r.stderr
+assert any(os.path.basename(x).startswith("antes-de-actualizar-")
+           for x in respaldo.copias_disponibles(DB, drive=drive))
 # ruta mal escrita: mensaje claro, no toca nada
 assert not respaldo.restaurar_con_confirmacion(r"D:\Mi unidad\Backups\no-existe.db.gz", DB,
                                                preguntar=lambda _: "SI")
