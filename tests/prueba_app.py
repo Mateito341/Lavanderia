@@ -200,7 +200,26 @@ con.close()
 mtime = os.path.getmtime(local)
 respaldo.respaldo_diario(DB, drive=drive)
 assert os.path.getmtime(local) == mtime  # una sola copia por día
-assert "guardada en Google Drive" in texto("/")
+assert "verificada (3 pedidos) y guardada en Google Drive" in texto("/")
+
+# verificación de copias
+v = respaldo.verificar(local)
+assert v["ok"] and v["pedidos"] == 3 and v["clientes"] == 2 and v["ultimo_pedido"] == 3
+danada = os.path.join(tempfile.mkdtemp(), "danada.db.gz")
+with gzip.open(danada, "wb") as f:
+    f.write(b"esto no es una base de datos" * 100)
+assert not respaldo.verificar(danada)["ok"]
+cortada = os.path.join(tempfile.mkdtemp(), "cortada.db.gz")
+with open(local, "rb") as f_in, open(cortada, "wb") as f_out:
+    f_out.write(f_in.read()[:200])  # descarga a medias
+assert not respaldo.verificar(cortada)["ok"]
+import subprocess  # noqa: E402
+r = subprocess.run([sys.executable, os.path.join(RAIZ, "respaldo.py"), "verificar", local],
+                   capture_output=True, text=True, cwd=RAIZ)
+assert r.returncode == 0 and "Pedidos: 3" in r.stdout and "Nº 000003" in r.stdout, r.stdout + r.stderr
+r = subprocess.run([sys.executable, os.path.join(RAIZ, "respaldo.py"), "verificar", danada],
+                   capture_output=True, text=True, cwd=RAIZ)
+assert r.returncode == 1 and "NO SIRVE" in r.stdout
 
 # limpieza: últimos 30 días + la primera de cada mes
 viejas = tempfile.mkdtemp()

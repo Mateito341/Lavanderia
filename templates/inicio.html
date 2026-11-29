@@ -24,7 +24,7 @@
 
 {% if copia and not copia.error and copia.dias <= 1 %}
   <p class="estado-copia">
-    {% if copia.drive_ok %}✔ Copia de seguridad del {{ copia.fecha[8:10] }}/{{ copia.fecha[5:7] }} guardada en Google Drive ({{ copia.kb }} KB).
+    {% if copia.drive_ok %}✔ Copia de seguridad del {{ copia.fecha[8:10] }}/{{ copia.fecha[5:7] }}{% if copia.verificada %} verificada ({{ copia.pedidos }} pedidos){% endif %} y guardada en Google Drive ({{ copia.kb }} KB).
     {% else %}Copia de seguridad del {{ copia.fecha[8:10] }}/{{ copia.fecha[5:7] }} guardada solo en esta PC. Instalá Google Drive para escritorio para tenerla también en la nube.{% endif %}
   </p>
 {% endif %}

@@ -61,6 +61,38 @@ def crear_copia(db_path, destino):
         os.remove(temporal)
 
 
+def verificar(ruta_gz):
+    """Descomprime la copia y comprueba que la base esté sana y tenga los datos.
+
+    Devuelve {"ok", "clientes", "pedidos", "ultimo_pedido", "ultima_fecha", "error"}.
+    """
+    resultado = {"ok": False, "clientes": None, "pedidos": None,
+                 "ultimo_pedido": None, "ultima_fecha": None, "error": None}
+    fd, temporal = tempfile.mkstemp(suffix=".db")
+    os.close(fd)
+    try:
+        with gzip.open(ruta_gz, "rb") as f_in, open(temporal, "wb") as f_out:
+            shutil.copyfileobj(f_in, f_out)
+        con = sqlite3.connect(temporal)
+        try:
+            chequeo = con.execute("PRAGMA integrity_check").fetchone()[0]
+            if chequeo != "ok":
+                raise ValueError(f"base dañada ({chequeo})")
+            resultado["clientes"] = con.execute("SELECT COUNT(*) FROM clientes").fetchone()[0]
+            resultado["pedidos"] = con.execute("SELECT COUNT(*) FROM pedidos").fetchone()[0]
+            ultimo = con.execute("SELECT id, creado FROM pedidos ORDER BY id DESC LIMIT 1").fetchone()
+            if ultimo:
+                resultado["ultimo_pedido"], resultado["ultima_fecha"] = ultimo
+        finally:
+            con.close()
+        resultado["ok"] = True
+    except Exception as e:  # noqa: BLE001 - copia ilegible, incompleta o que no es de este sistema
+        resultado["error"] = str(e)
+    finally:
+        os.remove(temporal)
+    return resultado
+
+
 def limpiar(carpeta, hoy):
     """Borra copias viejas: deja los últimos 30 días y la primera de cada mes."""
     fechas = sorted(PATRON.match(n).group(1) for n in os.listdir(carpeta) if PATRON.match(n))
@@ -87,11 +119,17 @@ def respaldo_diario(db_path, hoy=None, drive=...):
     os.makedirs(carpeta, exist_ok=True)
     local = os.path.join(carpeta, nombre)
     estado = {"fecha": hoy.isoformat(), "hora": datetime.now().strftime("%H:%M"),
-              "kb": None, "drive": drive, "drive_ok": False, "error": None}
+              "kb": None, "drive": drive, "drive_ok": False, "error": None,
+              "verificada": False, "pedidos": None, "clientes": None}
     try:
         if not os.path.exists(local):
             crear_copia(db_path, local)
-        estado["kb"] = round(os.path.getsize(local) / 1024, 1)
+        v = verificar(local)
+        if not v["ok"]:
+            os.remove(local)  # se reintenta en la próxima revisión (cada hora)
+            raise ValueError(f"la copia salió dañada y se va a reintentar ({v['error']})")
+        estado.update(verificada=True, pedidos=v["pedidos"], clientes=v["clientes"],
+                      kb=round(os.path.getsize(local) / 1024, 1))
         limpiar(carpeta, hoy)
     except Exception as e:  # noqa: BLE001 - el error se muestra en la pantalla de inicio
         estado["error"] = f"No se pudo hacer la copia: {e}"
@@ -119,6 +157,32 @@ def leer_estado(db_path):
         return None
 
 
-if __name__ == "__main__":  # copia manual: python respaldo.py
+def mostrar_verificacion(ruta):
+    v = verificar(ruta)
+    print(f"\nCopia: {ruta}")
+    if not v["ok"]:
+        print(f"  ✗ NO SIRVE: {v['error']}")
+        return False
+    print("  ✔ La copia está sana y se puede restaurar.")
+    print(f"  Clientes: {v['clientes']}   Pedidos: {v['pedidos']}")
+    if v["ultimo_pedido"]:
+        print(f"  Último pedido: Nº {v['ultimo_pedido']:06d} del {v['ultima_fecha'][:16]}")
+    return True
+
+
+if __name__ == "__main__":
+    # python respaldo.py                      → hace (si falta) y verifica la copia de hoy
+    # python respaldo.py verificar ARCHIVO     → revisa una copia cualquiera (.db.gz)
+    import sys
+    if len(sys.argv) >= 3 and sys.argv[1] == "verificar":
+        ok = all([mostrar_verificacion(r) for r in sys.argv[2:]])
+        sys.exit(0 if ok else 1)
     from app import DB_PATH
-    print(respaldo_diario(DB_PATH))
+    est = respaldo_diario(DB_PATH)
+    if est["error"]:
+        print(f"\n✗ {est['error']}")
+    else:
+        print(f"\n✔ Copia del {est['fecha']} verificada: {est['clientes']} clientes, "
+              f"{est['pedidos']} pedidos, {est['kb']} KB.")
+        print(f"  En Google Drive: {est['drive']}" if est["drive_ok"]
+              else "  Solo en esta PC (no se encontró Google Drive).")

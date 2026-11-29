@@ -50,7 +50,9 @@ En `app.py`, al principio del archivo:
   - en **`Mi unidad\Backups La Celeste`** de Google Drive, que la sube sola. La carpeta de Drive se detecta automáticamente. Para usar otra, crear `configuracion.json` con `{"carpeta_drive": "D:\\otra\\carpeta"}`.
 - **Cuántas se guardan:** las de los últimos 30 días y la primera de cada mes.
 - **Control:** la pantalla de inicio muestra si la copia del día se hizo y si llegó a Drive. Si algo falla, aparece un aviso en rojo arriba. El detalle queda en `logs\servidor.log`.
+- **Verificación:** después de cada copia, el sistema la descomprime, revisa que la base esté sana y cuenta clientes y pedidos. En el Inicio se ve, por ejemplo, "verificada (93 pedidos)". Si la copia sale dañada, se borra y se reintenta a la hora.
 - **Copia manual:** `.venv\Scripts\python.exe respaldo.py`.
+- **Revisar cualquier copia**, por ejemplo una bajada de Drive: `.venv\Scripts\python.exe respaldo.py verificar "D:\Mi unidad\Backups La Celeste\lavanderia-2026-11-29.db.gz"`. Muestra si está sana, cuántos clientes y pedidos tiene y cuál es el último pedido.
 
 **Restaurar una copia:**
 
