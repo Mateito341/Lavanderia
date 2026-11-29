@@ -22,9 +22,13 @@ Guía para el día a día en el mostrador: cargar pedidos, imprimir la etiqueta,
 
 ## 1. Abrir el sistema
 
-En la PC del local, el sistema se abre solo al prender la computadora. Si no se abrió, hacé doble clic en **`iniciar.bat`**, dentro de la carpeta del sistema.
+En la PC del local, el sistema **se abre solo al prender la computadora**.
 
-Se abre en el navegador, en la dirección **http://localhost:5000**. Conviene guardarla en favoritos.
+Si lo cerraste o no se abrió, hacé **doble clic en el ícono "La Celeste" del escritorio**:
+
+![Ícono del escritorio](img/00-icono.png)
+
+Se abre en una ventana propia, como cualquier programa. Si el sistema ya estaba abierto, el ícono solo abre otra ventana: no pasa nada malo por tocarlo dos veces.
 
 ---
 
@@ -218,7 +222,7 @@ Entrá a **Pedidos**. Fijate que en **Buscar por** diga **Nº de pedido** y que 
 En la ventana de impresión elegí la impresora de etiquetas, con márgenes en **Ninguno** y escala **100 %**. La configuración técnica de la impresora está en el [README](../README.md#hardware).
 
 **¿Se pierden los datos si se apaga la PC o se corta la luz?**
-No. Cada pedido se guarda en el momento en que tocás el botón. Además, cada vez que arranca, el sistema hace una copia de seguridad en la carpeta `backups`.
+No. Cada pedido se guarda en el momento en que tocás el botón. Además, el sistema hace **una copia de seguridad por día** y la guarda en Google Drive. Al final de la pantalla de inicio dice si la copia del día se hizo. Si aparece un aviso rojo de "Copia de seguridad", avisale a quien instaló el sistema.
 
 **Un cliente cambió de teléfono.**
 **Clientes** → elegí al cliente → **Editar datos**.

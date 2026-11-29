@@ -176,4 +176,61 @@ assert kpis("/ingresos?mes=2026-08")[0] == "$ 12.500"
 assert kpis("/ingresos?desde=2026-09&hasta=2026-10")[0] == "$ 0"
 ok(c.get("/ingresos?desde=malo"), 400)
 
+# --- Copias de seguridad ---
+import gzip  # noqa: E402
+import json  # noqa: E402
+from datetime import date, timedelta  # noqa: E402
+
+import respaldo  # noqa: E402
+
+drive = os.path.join(tempfile.mkdtemp(), "Backups La Celeste")
+hoy = date.today()
+est = respaldo.respaldo_diario(DB, drive=drive)
+nombre = f"lavanderia-{hoy.isoformat()}.db.gz"
+local = os.path.join(respaldo.carpeta_local(DB), nombre)
+assert est["drive_ok"] and not est["error"] and est["kb"] > 0
+assert os.path.exists(local) and os.path.exists(os.path.join(drive, nombre))
+# la copia comprimida se abre y tiene los mismos pedidos
+restaurada = os.path.join(tempfile.mkdtemp(), "restaurada.db")
+with gzip.open(local) as f_in, open(restaurada, "wb") as f_out:
+    f_out.write(f_in.read())
+con = sqlite3.connect(restaurada)
+assert con.execute("SELECT COUNT(*) FROM pedidos").fetchone()[0] == 3
+con.close()
+mtime = os.path.getmtime(local)
+respaldo.respaldo_diario(DB, drive=drive)
+assert os.path.getmtime(local) == mtime  # una sola copia por día
+assert "guardada en Google Drive" in texto("/")
+
+# limpieza: últimos 30 días + la primera de cada mes
+viejas = tempfile.mkdtemp()
+fechas = [hoy - timedelta(days=d) for d in range(0, 120, 3)]
+for f in fechas:
+    open(os.path.join(viejas, f"lavanderia-{f.isoformat()}.db.gz"), "w").close()
+open(os.path.join(viejas, "otra-cosa.txt"), "w").close()
+respaldo.limpiar(viejas, hoy)
+quedan = sorted(os.listdir(viejas))
+limite = hoy - timedelta(days=30)
+esperadas = {f for f in fechas if f >= limite}
+for mes in {f.strftime("%Y-%m") for f in fechas}:
+    esperadas.add(min(f for f in fechas if f.strftime("%Y-%m") == mes))
+assert quedan == sorted([f"lavanderia-{f.isoformat()}.db.gz" for f in esperadas] + ["otra-cosa.txt"])
+
+# Drive con problemas: la copia local se hace igual y se avisa en el inicio
+archivo = os.path.join(tempfile.mkdtemp(), "no-es-carpeta")
+open(archivo, "w").close()
+est = respaldo.respaldo_diario(DB, drive=archivo)
+assert not est["drive_ok"] and "no en Drive" in est["error"]
+assert "⚠ Copia de seguridad" in texto("/")
+# Sin Drive instalado
+est = respaldo.respaldo_diario(DB, drive=None)
+assert not est["drive_ok"] and not est["error"]
+assert "solo en esta PC" in texto("/")
+# Copia vieja (el sistema estuvo días sin abrirse)
+estado_json = os.path.join(respaldo.carpeta_local(DB), "estado.json")
+datos = json.load(open(estado_json))
+datos["fecha"] = (hoy - timedelta(days=5)).isoformat()
+json.dump(datos, open(estado_json, "w"))
+assert "la última es del" in texto("/")
+
 print("TODO OK")

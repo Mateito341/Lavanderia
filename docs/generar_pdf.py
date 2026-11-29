@@ -49,6 +49,7 @@ h2:first-of-type { break-before: auto; margin-top: 28px; }  /* "Abrir el sistema
 p, li { orphans: 3; widows: 3; }
 img { width: 100%; border: 1px solid #c9d2da; border-radius: 6px; margin: 4px 0 10px; }
 p:has(> img) { break-inside: avoid; margin: 0; }
+img[src$="00-icono.png"] { width: 60mm; display: block; margin: 6px auto 12px; }
 li { margin: 3px 0; }
 blockquote { margin: 10px 0; padding: 8px 14px; background: #e8f5fc; border-left: 4px solid #0071bc;
              border-radius: 6px; break-inside: avoid; }

@@ -1,5 +1,10 @@
 {% extends "base.html" %}
 {% block contenido %}
+{% if copia and (copia.error or copia.dias > 1) %}
+  <div class="aviso error">⚠ Copia de seguridad:
+    {% if copia.error %}{{ copia.error }}{% else %}la última es del {{ copia.fecha[8:10] }}/{{ copia.fecha[5:7] }}. Cerrá y volvé a abrir el sistema.{% endif %}
+  </div>
+{% endif %}
 <div class="acciones-grandes">
   <a class="boton grande" href="{{ url_for('nuevo_pedido') }}">+ Nuevo pedido</a>
   <a class="boton grande secundario" href="{{ url_for('pedidos') }}">Buscar / escanear pedido</a>
@@ -16,4 +21,11 @@
 
 <h2>Últimos pedidos</h2>
 {% with pedidos = recientes %}{% include "_tabla_pedidos.html" %}{% endwith %}
+
+{% if copia and not copia.error and copia.dias <= 1 %}
+  <p class="estado-copia">
+    {% if copia.drive_ok %}✔ Copia de seguridad del {{ copia.fecha[8:10] }}/{{ copia.fecha[5:7] }} guardada en Google Drive ({{ copia.kb }} KB).
+    {% else %}Copia de seguridad del {{ copia.fecha[8:10] }}/{{ copia.fecha[5:7] }} guardada solo en esta PC. Instalá Google Drive para escritorio para tenerla también en la nube.{% endif %}
+  </p>
+{% endif %}
 {% endblock %}

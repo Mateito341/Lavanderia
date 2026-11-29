@@ -145,6 +145,21 @@ def sacar(ch, nombre, marcas, alto_min=300):
     print("  ", nombre)
 
 
+def icono_escritorio():
+    """Cómo se ve el acceso directo en el escritorio, marcado como las capturas."""
+    fondo = Image.new("RGB", (360, 200), (40, 72, 110))
+    ico = Image.open(os.path.join(RAIZ, "static", "marca", "logo.ico")).convert("RGBA")
+    ico = ico.resize((96, 96), Image.LANCZOS)
+    fondo.paste(ico, (132, 34), ico)
+    d = ImageDraw.Draw(fondo)
+    fuente = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 16)
+    d.text((181, 152), "La Celeste", fill="white", font=fuente, anchor="mm",
+           stroke_width=2, stroke_fill=(0, 0, 0))
+    anotar(fondo, [(None, (118, 26, 126, 142))])
+    fondo.save(os.path.join(SALIDA, "00-icono.png"), optimize=True)
+    print("   00-icono")
+
+
 def mes_menos(n):
     hoy = date.today()
     a, m = divmod(hoy.year * 12 + hoy.month - 1 - n, 12)
@@ -153,6 +168,7 @@ def mes_menos(n):
 
 def main():
     os.makedirs(SALIDA, exist_ok=True)
+    icono_escritorio()
     db = os.path.join(tempfile.mkdtemp(), "demo.db")
     entorno = dict(os.environ, DB_PATH=db, PORT=str(PUERTO_APP))
     entorno.pop("APP_PASSWORD", None)

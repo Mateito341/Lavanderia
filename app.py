@@ -18,6 +18,8 @@ from flask import (Flask, abort, flash, g, redirect, render_template, request,
                    session, url_for)
 from markupsafe import Markup
 
+import respaldo
+
 # ---------------------------------------------------------------------------
 # Configuración (editar acá)
 # ---------------------------------------------------------------------------
@@ -260,8 +262,12 @@ def inicio():
         PEDIDO_SQL + " WHERE p.entregado = 1 AND p.pagado = 0 ORDER BY p.id DESC").fetchall()
     recientes = db().execute(
         PEDIDO_SQL + " ORDER BY p.id DESC LIMIT 15").fetchall()
+    copia = respaldo.leer_estado(DB_PATH)
+    if copia:
+        copia["dias"] = (datetime.now(ZONA).date()
+                         - datetime.strptime(copia["fecha"], "%Y-%m-%d").date()).days
     return render_template("inicio.html", para_retirar=para_retirar, deben=deben,
-                           recientes=recientes)
+                           recientes=recientes, copia=copia)
 
 
 def todos_los_clientes():

@@ -27,18 +27,42 @@ En `app.py`, al principio del archivo:
 - `NOMBRE_LAVANDERIA`
 - `ETIQUETA_ANCHO_MM` / `ETIQUETA_ALTO_MM`: el tamaño del rollo de etiquetas (por defecto 60 × 40 mm).
 
-## Ejecutar en una PC
+## Instalar en la PC del negocio (Windows)
 
-```bash
-python -m venv .venv
-.venv\Scripts\activate          # Windows   (Linux/Mac: source .venv/bin/activate)
-pip install -r requirements.txt
-python app.py
-```
+**Antes:** instalar **Google Drive para escritorio** (drive.google.com/download) e iniciar sesión con la cuenta donde se quieren guardar las copias de seguridad.
 
-Abrir http://localhost:5000. La base de datos queda en `lavanderia.db`, y se crea sola la primera vez.
+1. En GitHub: **Code → Download ZIP**. Descomprimir en una carpeta fija, por ejemplo `C:\LaCeleste`.
+2. Doble clic en **`instalar.bat`**. Si Windows muestra "Windows protegió su PC", tocar *Más información → Ejecutar de todas formas*. El instalador:
+   - instala Python si no está (con `winget`; si no se puede, avisa que hay que instalarlo desde python.org);
+   - instala las dependencias;
+   - crea el acceso directo **La Celeste** en el escritorio, con el logo;
+   - lo agrega al inicio de Windows, así el sistema se abre solo al prender la PC;
+   - abre el sistema.
 
-Variables de entorno opcionales:
+**Uso diario:** doble clic en **La Celeste**. El sistema arranca en segundo plano, sin ventanas negras, y se abre en una ventana propia (Chrome en modo aplicación, o Edge si no hay Chrome). Si ya estaba andando, solo abre la ventana. Funciona sin internet y solo se puede entrar desde esa PC (`127.0.0.1:5000`).
+
+### Copias de seguridad
+
+- **Una por día**, automática: al abrir el sistema y después cada hora se revisa si ya se hizo la del día.
+- **Comprimida:** con 93 pedidos pesa unos 5 KB.
+- **Dónde se guarda:**
+  - en `backups\` dentro de la carpeta del sistema;
+  - en **`Mi unidad\Backups La Celeste`** de Google Drive, que la sube sola. La carpeta de Drive se detecta automáticamente. Para usar otra, crear `configuracion.json` con `{"carpeta_drive": "D:\\otra\\carpeta"}`.
+- **Cuántas se guardan:** las de los últimos 30 días y la primera de cada mes.
+- **Control:** la pantalla de inicio muestra si la copia del día se hizo y si llegó a Drive. Si algo falla, aparece un aviso en rojo arriba. El detalle queda en `logs\servidor.log`.
+- **Copia manual:** `.venv\Scripts\python.exe respaldo.py`.
+
+**Restaurar una copia:**
+
+1. Cerrar el sistema: Administrador de tareas → finalizar los procesos `pythonw.exe`.
+2. Descomprimir el `.db.gz` elegido con 7-Zip.
+3. Renombrar el archivo a `lavanderia.db` y reemplazar el de la carpeta del sistema.
+
+### Actualizar el sistema
+
+Descargar el ZIP nuevo y copiar sus archivos **encima** de los de `C:\LaCeleste`. La base (`lavanderia.db`), las copias y la configuración no vienen en el ZIP, así que no se pisan. Después ejecutar `instalar.bat` de nuevo para que instale las dependencias nuevas.
+
+### Variables de entorno opcionales
 
 - `APP_PASSWORD`: si se define, la app pide esa clave para entrar. **Es obligatoria si la app está en internet.**
 - `SECRET_KEY`: si no se define, se genera una sola vez y se guarda en `.secret_key`.
@@ -61,14 +85,9 @@ Variables de entorno opcionales:
 
 Lo va a usar una sola persona a la vez, así que SQLite alcanza y no hace falta una base de datos aparte. La impresora y la pistola se conectan **a la PC donde está abierto el navegador**, no al servidor. Por eso cualquiera de las dos opciones funciona con el hardware.
 
-### Opción A – Recomendada: en la PC del local (gratis, sin depender de internet)
+### Opción A – Recomendada: en la PC del local (la que se usa)
 
-- Instalar Python desde python.org, marcando **"Add python.exe to PATH"**.
-- Copiar la carpeta del proyecto a la PC (por ejemplo `C:\Lavanderia`) y hacer doble clic en **`iniciar.bat`**. La primera vez instala lo necesario. Cada vez que arranca guarda una copia de la base en `backups\` (conserva las últimas 30) y abre el navegador.
-- Para que arranque sola al prender la PC: `Win+R` → `shell:startup` → crear ahí un acceso directo a `iniciar.bat`.
-- Se usa desde http://localhost:5000. Desde un celular en la misma WiFi también se puede entrar, con `http://IP-de-la-PC:5000`.
-- **Ventajas:** costo cero, funciona aunque se caiga internet y es la opción más rápida.
-- **Cuidado:** si la PC se rompe, se pierden los datos. Hay que hacer backups. Por ejemplo, poner la carpeta dentro de Google Drive para escritorio o copiar `lavanderia.db` a un pendrive o a Drive una vez por día. Es un único archivo.
+Ver [Instalar en la PC del negocio](#instalar-en-la-pc-del-negocio-windows). No cuesta nada, funciona aunque se caiga internet y las copias de seguridad van a Google Drive.
 
 ### Opción B – En internet gratis: PythonAnywhere (plan *Beginner*)
 
@@ -98,6 +117,7 @@ Los datos (SQLite) se guardan de forma permanente. Igual conviene descargar `lav
 
 ## Para desarrollo
 
+- **Correr en modo desarrollo:** `python -m venv .venv`, `.venv/bin/pip install -r requirements.txt` y `.venv/bin/python app.py` (http://localhost:5000). La base `lavanderia.db` se crea sola.
 - **Pruebas:** `.venv/bin/python tests/prueba_app.py`. Usan una base temporal y no tocan `lavanderia.db`.
 - **Datos de prueba:** `.venv/bin/python datos_prueba.py` los carga y `--borrar` los quita. Son los clientes con teléfono `11555…`.
 - **Capturas del manual:** `.venv/bin/python docs/capturas.py` regenera `docs/img/` con datos ficticios. Requiere `pip install websocket-client pillow` y Google Chrome.

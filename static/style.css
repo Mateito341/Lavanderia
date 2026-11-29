@@ -56,6 +56,7 @@ textarea { font: inherit; width: 100%; padding: 9px 10px; margin-top: 4px; borde
 .observaciones { white-space: pre-line; font-weight: 400 !important; background: #fff8e1; padding: 4px 8px; border-radius: 6px; }
 .zona-borrar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 18px; padding: 14px 18px; border: 1px dashed var(--peligro); border-radius: 10px; }
 .zona-borrar small { color: var(--suave); }
+.estado-copia { color: var(--suave); font-size: .88rem; text-align: center; margin: 22px 0 6px; }
 .resumen { color: var(--suave); margin: 10px 2px; }
 .paginacion { display: flex; gap: 12px; align-items: center; justify-content: center; margin-top: 14px; }
 .escaner input { font-size: 1.6rem; letter-spacing: 2px; }

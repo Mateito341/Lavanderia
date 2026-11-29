@@ -3,3 +3,5 @@ __pycache__/
 *.db
 .secret_key
 backups/
+logs/
+configuracion.json
