@@ -4,7 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titulo %}{{ NOMBRE_LAVANDERIA }}{% endblock %}</title>
-  <link rel="icon" type="image/png" href="{{ url_for('static', filename='marca/icono-azul.png') }}">
+  {# Ícono con fondo azul: se ve bien en la barra de tareas (clara u oscura) #}
+  <link rel="icon" type="image/png" sizes="256x256" href="{{ url_for('static', filename='marca/icono-app.png') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='marca/icono-app.png') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   {% block head %}{% endblock %}
 </head>
