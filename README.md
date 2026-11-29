@@ -57,15 +57,15 @@ En `app.py`, al principio del archivo:
 **Restaurar una copia** (no hace falta cerrar el sistema):
 
 ```
-.venv\Scripts\python.exe respaldo.py restaurar "D:\Mi unidad\Backups La Celeste\lavanderia-2026-11-29.db.gz"
+.venv\Scripts\python.exe respaldo.py restaurar
 ```
 
-El comando:
+Muestra una lista numerada con las copias de la PC y de Drive, de la más nueva a la más vieja, y se elige con el número. También se puede pasar la ruta de un archivo después de `restaurar`. El comando:
 
 - verifica la copia;
 - muestra cuántos pedidos hay ahora y cuántos tiene la copia;
 - pide escribir **SI**;
-- guarda lo actual en `backups\antes-de-restaurar-<fecha_hora>.db.gz`. Para deshacer, se restaura ese archivo de la misma forma;
+- guarda lo actual en `backups\antes-de-restaurar-<fecha_hora>.db.gz`. Para deshacer, se elige ese archivo de la lista;
 - reemplaza los datos. Después hay que recargar el sistema con F5.
 
 Si la copia es de una versión anterior del sistema, se adapta sola.

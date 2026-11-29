@@ -208,9 +208,46 @@ def leer_estado(db_path):
         return None
 
 
+def copias_disponibles(db_path, drive=...):
+    """Copias para elegir: las de la PC y las de Drive (sin repetir), de la más nueva
+    a la más vieja. Incluye los resguardos "antes-de-restaurar"."""
+    drive = carpeta_drive() if drive is ... else drive
+    encontradas = {}
+    for carpeta in (carpeta_local(db_path), drive):
+        if carpeta and os.path.isdir(carpeta):
+            for n in os.listdir(carpeta):
+                if n.endswith(".db.gz") and (PATRON.match(n) or n.startswith("antes-de-restaurar")):
+                    encontradas.setdefault(n, os.path.join(carpeta, n))  # primero la de la PC
+    return [encontradas[n] for n in sorted(encontradas, key=lambda n: os.path.getmtime(encontradas[n]),
+                                            reverse=True)]
+
+
+def elegir_copia(db_path, preguntar=input, drive=...):
+    """Muestra las copias numeradas y devuelve la ruta elegida (o None)."""
+    copias = copias_disponibles(db_path, drive)
+    if not copias:
+        print("No hay copias de seguridad para restaurar.")
+        return None
+    print("\nCopias disponibles (la 1 es la más nueva):\n")
+    for i, ruta in enumerate(copias[:40], 1):
+        donde = "Drive" if drive and ruta.startswith(str(drive)) else "PC"
+        nombre = os.path.basename(ruta).replace(".db.gz", "")
+        print(f"  {i:>2}. {nombre:<42} ({donde})")
+    respuesta = preguntar("\nEscribí el número de la copia (o Enter para cancelar): ").strip()
+    if not respuesta.isdigit() or not 1 <= int(respuesta) <= min(len(copias), 40):
+        print("Cancelado. No se cambió nada.")
+        return None
+    return copias[int(respuesta) - 1]
+
+
 def mostrar_verificacion(ruta):
-    v = verificar(ruta)
     print(f"\nCopia: {ruta}")
+    if not os.path.exists(ruta):
+        print("  ✗ No encontré ese archivo. Revisá que la ruta esté bien escrita,")
+        print("    o escribí solo:  .venv\\Scripts\\python.exe respaldo.py restaurar")
+        print("    para elegir la copia de una lista.")
+        return False
+    v = verificar(ruta)
     if not v["ok"]:
         print(f"  ✗ NO SIRVE: {v['error']}")
         return False
@@ -238,22 +275,24 @@ def restaurar_con_confirmacion(ruta, db_path, preguntar=input):
     print(f"\n✔ Restaurado: ahora hay {clientes} clientes y {pedidos} pedidos.")
     print("  Recargá la página del sistema (F5) para ver los datos.")
     if resguardo:
-        print(f"  Lo que había antes quedó guardado en:\n  {resguardo}")
-        print("  Para deshacer, restaurá ese archivo de la misma forma.")
+        print(f"  Lo que había antes quedó guardado como:\n  {os.path.basename(resguardo)}")
+        print("  Para deshacer, ejecutá de nuevo 'respaldo.py restaurar' y elegí ese de la lista.")
     return True
 
 
 if __name__ == "__main__":
     # python respaldo.py                      → hace (si falta) y verifica la copia de hoy
     # python respaldo.py verificar ARCHIVO     → revisa una copia cualquiera (.db.gz)
+    # python respaldo.py restaurar             → elegir de una lista numerada y restaurar
     # python respaldo.py restaurar ARCHIVO     → vuelve la base a esa copia (pide confirmación)
     import sys
     if len(sys.argv) >= 3 and sys.argv[1] == "verificar":
         ok = all([mostrar_verificacion(r) for r in sys.argv[2:]])
         sys.exit(0 if ok else 1)
     from app import DB_PATH
-    if len(sys.argv) == 3 and sys.argv[1] == "restaurar":
-        sys.exit(0 if restaurar_con_confirmacion(sys.argv[2], DB_PATH) else 1)
+    if len(sys.argv) in (2, 3) and sys.argv[1] == "restaurar":
+        ruta = sys.argv[2] if len(sys.argv) == 3 else elegir_copia(DB_PATH)
+        sys.exit(0 if ruta and restaurar_con_confirmacion(ruta, DB_PATH) else 1)
     est = respaldo_diario(DB_PATH)
     if est["error"]:
         print(f"\n✗ {est['error']}")

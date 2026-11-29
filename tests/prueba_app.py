@@ -261,7 +261,31 @@ assert respaldo.restaurar_con_confirmacion(vieja_gz, DB, preguntar=lambda _: "SI
 assert "Vieja Copia" in texto("/pedidos/1") and "No entregado" in texto("/pedidos/1")
 respaldo.restaurar(resguardo, DB)  # volver a los datos de la prueba
 assert respaldo.contar(DB) == (2, 4)
-c.post("/pedidos/4/borrar")
+con = sqlite3.connect(DB)
+id_777 = con.execute("SELECT id FROM pedidos WHERE monto = 777").fetchone()[0]
+con.close()
+ok(c.post(f"/pedidos/{id_777}/borrar"), 302)
+assert respaldo.contar(DB) == (2, 3)
+
+# elegir la copia de una lista (sin escribir rutas)
+lista = respaldo.copias_disponibles(DB, drive=drive)
+nombres = [os.path.basename(r) for r in lista]
+assert nombre in nombres and len(nombres) == len(set(nombres))  # la de hoy, sin repetir PC/Drive
+assert any(n.startswith("antes-de-restaurar") for n in nombres)
+assert os.path.dirname(lista[nombres.index(nombre)]) == respaldo.carpeta_local(DB)  # prefiere la PC
+assert respaldo.elegir_copia(DB, preguntar=lambda _: "", drive=drive) is None  # Enter = cancelar
+assert respaldo.elegir_copia(DB, preguntar=lambda _: "99", drive=drive) is None
+elegida = respaldo.elegir_copia(DB, preguntar=lambda _: str(nombres.index(nombre) + 1), drive=drive)
+assert elegida == lista[nombres.index(nombre)]
+solo_drive = os.path.join(drive, "lavanderia-2026-01-15.db.gz")  # una copia que está solo en Drive
+shutil_copy = __import__("shutil").copy
+shutil_copy(local, solo_drive)
+assert solo_drive in respaldo.copias_disponibles(DB, drive=drive)
+os.remove(solo_drive)
+# ruta mal escrita: mensaje claro, no toca nada
+assert not respaldo.restaurar_con_confirmacion(r"D:\Mi unidad\Backups\no-existe.db.gz", DB,
+                                               preguntar=lambda _: "SI")
+assert respaldo.contar(DB) == (2, 3)
 
 # limpieza: últimos 30 días + la primera de cada mes
 viejas = tempfile.mkdtemp()
