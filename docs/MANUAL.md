@@ -1,11 +1,16 @@
-# Manual de uso – La Celeste Lavandería
+# Manual – La Celeste Lavandería
 
-Guía para el día a día en el mostrador: cargar pedidos, imprimir la etiqueta, encontrar un pedido, entregarlo y cobrarlo.
+Este manual tiene dos partes:
+
+- **Parte 1 · Uso diario**: para quien atiende el mostrador. Cómo cargar pedidos, imprimir la etiqueta, encontrar un pedido, entregarlo y cobrarlo.
+- **Parte 2 · Manual técnico**: para quien instala y mantiene el sistema. Cómo instalarlo, actualizarlo y manejar las copias de seguridad.
 
 > Los números en rojo de cada imagen coinciden con los números del texto.
 > Los nombres y teléfonos de las imágenes son inventados.
 
 **Contenido**
+
+**Parte 1 · Uso diario**
 
 1. [Abrir el sistema](#1-abrir-el-sistema)
 2. [La pantalla de inicio](#2-la-pantalla-de-inicio)
@@ -18,13 +23,25 @@ Guía para el día a día en el mostrador: cargar pedidos, imprimir la etiqueta,
 9. [Ingresos del mes](#9-ingresos-del-mes)
 10. [Preguntas frecuentes](#10-preguntas-frecuentes)
 
+**Parte 2 · Manual técnico**
+
+11. [Antes de empezar](#11-antes-de-empezar)
+12. [Instalar por primera vez](#12-instalar-por-primera-vez)
+13. [Actualizar el sistema](#13-actualizar-el-sistema)
+14. [Cómo funcionan las copias de seguridad](#14-cómo-funcionan-las-copias-de-seguridad)
+15. [Forzar y verificar una copia](#15-forzar-y-verificar-una-copia)
+16. [Restaurar una copia](#16-restaurar-una-copia)
+17. [Cerrar o reiniciar el sistema](#17-cerrar-o-reiniciar-el-sistema)
+18. [Impresora y lector de códigos](#18-impresora-y-lector-de-códigos)
+19. [Problemas técnicos](#19-problemas-técnicos)
+
 ---
+
+# Parte 1 · Uso diario
 
 ## 1. Abrir el sistema
 
-En la PC del local, el sistema **se abre solo al prender la computadora**.
-
-Si lo cerraste o no se abrió, hacé **doble clic en el ícono "La Celeste" del escritorio**:
+Para abrir el sistema, hacé **doble clic en el ícono "La Celeste" del escritorio**:
 
 ![Ícono del escritorio](img/00-icono.png)
 
@@ -219,10 +236,224 @@ Abrí el pedido → **✏ Editar / borrar** → corregí → **Guardar cambios**
 Entrá a **Pedidos**. Fijate que en **Buscar por** diga **Nº de pedido** y que el cursor esté en el campo de búsqueda (hacé clic adentro si hace falta). Después escaneá de nuevo.
 
 **La etiqueta no sale o sale cortada.**
-En la ventana de impresión elegí la impresora de etiquetas, con márgenes en **Ninguno** y escala **100 %**. La configuración técnica de la impresora está en el [README](../README.md#hardware).
+En la ventana de impresión elegí la impresora de etiquetas, con márgenes en **Ninguno** y escala **100 %**. La configuración de la impresora está en la [sección 18](#18-impresora-y-lector-de-códigos).
+
+**La pantalla no muestra un cambio, o quedó "trabada".**
+Apretá **F5** en el teclado. Recarga la pantalla con los datos actualizados y no se pierde nada de lo guardado.
 
 **¿Se pierden los datos si se apaga la PC o se corta la luz?**
 No. Cada pedido se guarda en el momento en que tocás el botón. Además, el sistema hace **una copia de seguridad por día** y la guarda en Google Drive. Al final de la pantalla de inicio dice si la copia del día se hizo. Si aparece un aviso rojo de "Copia de seguridad", avisale a quien instaló el sistema.
 
 **Un cliente cambió de teléfono.**
 **Clientes** → elegí al cliente → **Editar datos**.
+
+---
+
+# Parte 2 · Manual técnico
+
+Esta parte es para quien instala y mantiene el sistema. Quien atiende el mostrador no la necesita.
+
+## 11. Antes de empezar
+
+### F5: recargar la pantalla
+
+El sistema funciona dentro de una ventana de navegador. Apretando **F5** se recarga la pantalla y muestra los datos actualizados. Hay que hacerlo después de **restaurar una copia** o de **actualizar el sistema**, y en cualquier momento en que la pantalla no muestre un cambio. Recargar nunca borra nada.
+
+### Dónde está cada cosa
+
+Todo vive en la carpeta donde se instaló, por ejemplo `C:\LaCeleste`:
+
+| Archivo o carpeta | Qué es |
+|---|---|
+| `lavanderia.db` | **La base de datos**: todos los clientes y pedidos. |
+| `backups\` | Copias de seguridad diarias en esta PC. |
+| `logs\servidor.log` | Registro del sistema; sirve para ver errores. |
+| `instalar.bat` | Instalador: se ejecuta la primera vez y después de cada actualización. |
+| `configuracion.json` | *(Opcional)* Otra carpeta de Drive para las copias. |
+| `.venv\` | Python y las librerías del sistema. No se toca. |
+
+Las copias también se guardan en Google Drive, en **`Mi unidad\Backups La Celeste`**.
+
+### Abrir la consola en la carpeta del sistema
+
+Los comandos de esta parte se escriben en una consola abierta **dentro de la carpeta del sistema**:
+
+1. Abrí la carpeta `C:\LaCeleste` en el Explorador de archivos.
+2. Hacé clic en la barra de dirección (donde dice la ruta), escribí **`cmd`** y apretá Enter.
+
+Se abre una ventana negra que ya está en la carpeta correcta. Los comandos se copian tal cual, se apreta Enter y se espera la respuesta.
+
+---
+
+## 12. Instalar por primera vez
+
+**Antes:** instalá **Google Drive para escritorio** (drive.google.com/download) e iniciá sesión con la cuenta donde se van a guardar las copias. Al terminar, en *Este equipo* aparece una unidad "Google Drive" (por ejemplo `D:` o `G:`).
+
+1. Descargá el sistema: en la página de GitHub del proyecto, botón verde **Code → Download ZIP**.
+2. Clic derecho en el ZIP → **Extraer todo…** → escribí `C:\` → **Extraer**. Se crea `C:\Lavanderia-main`.
+3. Renombrá esa carpeta a **`LaCeleste`**. Tiene que quedar `C:\LaCeleste\instalar.bat`.
+    - Puede ir en otra carpeta, siempre que sea fija y **no** esté dentro de OneDrive, Google Drive, el Escritorio, Documentos ni "Archivos de programa".
+4. Doble clic en **`instalar.bat`**. Si aparece "Windows protegió su PC": *Más información → Ejecutar de todas formas*.
+5. Esperá a que termine. Tiene que mostrar:
+    - **Python OK** (si no estaba, lo instala solo);
+    - **Accesos directos creados**;
+    - **Google Drive detectado**, en verde;
+    - **Listo. Abriendo La Celeste…**
+
+    Si sale un mensaje en amarillo o rojo, ver la [sección 19](#19-problemas-técnicos).
+
+6. Apretá una tecla para cerrar la ventana negra.
+
+**Resultado:**
+
+- en el Escritorio queda el ícono **La Celeste**: el sistema se abre al hacerle doble clic, no solo al prender la PC;
+- al final de la pantalla de inicio aparece "Copia de seguridad … verificada y guardada en Google Drive".
+
+> La primera vez el sistema arranca **vacío**, sin clientes ni pedidos.
+
+---
+
+## 13. Actualizar el sistema
+
+Cuando haya una versión nueva:
+
+1. Descargá el ZIP nuevo desde GitHub (**Code → Download ZIP**) y extraelo en cualquier lugar.
+2. Abrí la carpeta extraída (`Lavanderia-main`), seleccioná **todo** lo de adentro y copialo **encima** de `C:\LaCeleste`. Cuando pregunte, elegí **Reemplazar los archivos en el destino**.
+3. Doble clic en **`instalar.bat`**, para que instale lo que haga falta de la versión nueva.
+4. **Reiniciá la PC** y abrí el sistema con el ícono. Así arranca con la versión nueva.
+
+> **Los datos no se pierden:** la base de datos, las copias y la configuración no vienen en el ZIP, así que no se pisan. Igual, es buena costumbre [forzar una copia](#15-forzar-y-verificar-una-copia) antes de actualizar.
+
+---
+
+## 14. Cómo funcionan las copias de seguridad
+
+- **Una por día, automática.** Al abrir el sistema con el ícono, lo primero que hace es la copia del día, si todavía no existe. Si la PC queda prendida de un día para otro, revisa cada hora.
+- **Verificada.** Después de hacerla, el sistema la abre, revisa que esté sana y cuenta los pedidos. Si sale dañada, la borra y reintenta a la hora.
+- **En dos lugares:** en `backups\` de la PC y en **`Mi unidad\Backups La Celeste`** de Google Drive, que la sube sola.
+- **Si un día no se abre el sistema**, ese día no hay copia. Tampoco hace falta, porque nadie cargó nada.
+- **Liviana:** está comprimida. Con unos 100 pedidos pesa alrededor de 5 KB.
+- **Se guardan** las de los **últimos 30 días** y la **primera de cada mes para siempre**. Las más viejas se borran solas.
+
+**Cómo ver si está todo bien:** al final de la pantalla de inicio dice, por ejemplo:
+
+> ✔ Copia de seguridad del 29/11 verificada (95 pedidos) y guardada en Google Drive (4.9 KB).
+
+Si algo falla, aparece **arriba** un aviso rojo que empieza con "⚠ Copia de seguridad", con el motivo.
+
+---
+
+## 15. Forzar y verificar una copia
+
+### Forzar una copia ahora
+
+El sistema hace **una sola copia por día**. Para forzar una nueva hoy, primero hay que borrar la de hoy:
+
+1. Borrá el archivo `lavanderia-AAAA-MM-DD.db.gz` con la fecha de hoy en `C:\LaCeleste\backups` y en `Mi unidad\Backups La Celeste`.
+2. En la consola ([cómo abrirla](#abrir-la-consola-en-la-carpeta-del-sistema)):
+
+        .venv\Scripts\python.exe respaldo.py
+
+3. Tiene que responder algo así:
+
+        ✔ Copia del 2026-11-29 verificada: 27 clientes, 95 pedidos, 4.9 KB.
+          En Google Drive: D:\Mi unidad\Backups La Celeste
+
+Si no borrás la de hoy, el comando no crea otra: solo comprueba que esté y muestra el estado.
+
+### Verificar una copia cualquiera
+
+Para revisar una copia, por ejemplo una de Drive de hace unos días:
+
+```
+.venv\Scripts\python.exe respaldo.py verificar "D:\Mi unidad\Backups La Celeste\lavanderia-2026-11-29.db.gz"
+```
+
+Responde si está sana, cuántos clientes y pedidos tiene y cuál es el último pedido. Si dice **"✗ NO SIRVE"**, esa copia no se puede usar; probá con otra fecha.
+
+---
+
+## 16. Restaurar una copia
+
+Restaurar vuelve **todos** los datos al momento de esa copia: lo que se cargó después se pierde. No hace falta cerrar el sistema.
+
+1. En la consola:
+
+        .venv\Scripts\python.exe respaldo.py restaurar
+
+2. Aparece la lista de copias de la PC y de Drive, de la más nueva a la más vieja:
+
+        Copias disponibles (la 1 es la más nueva):
+
+           1. lavanderia-2026-11-29                      (PC)
+           2. lavanderia-2026-11-28                      (PC)
+           ...
+
+    Escribí el **número** de la copia y apretá Enter. Con Enter solo, se cancela.
+
+3. Muestra cuántos pedidos tiene la copia y cuántos hay ahora. Para seguir, escribí **SI** y Enter.
+4. **Apretá F5** en el sistema para ver los datos restaurados.
+
+### Deshacer una restauración
+
+Antes de restaurar, el sistema guarda lo que había en un archivo **`antes-de-restaurar-…`**. Para volver atrás, ejecutá de nuevo `respaldo.py restaurar`, elegí ese archivo de la lista (aparece primero, porque es el más nuevo), escribí **SI** y apretá **F5**.
+
+---
+
+## 17. Cerrar o reiniciar el sistema
+
+El sistema queda funcionando en segundo plano aunque se cierre la ventana. Para volver a abrirla, alcanza con el ícono del Escritorio.
+
+- **Reiniciarlo**, por ejemplo después de actualizar: **reiniciá la PC** y abrilo con el ícono.
+- **Cerrarlo del todo** sin reiniciar: *Administrador de tareas* (Ctrl+Shift+Esc) → pestaña *Detalles* → finalizar los procesos **`pythonw.exe`**.
+
+---
+
+## 18. Impresora y lector de códigos
+
+**Impresora de etiquetas 3nStar RPT004:**
+
+1. Instalá el driver de Windows desde la web de 3nStar.
+2. En *Preferencias de impresión* del driver, configurá el tamaño de papel igual al rollo (por ejemplo 60 × 40 mm) y los márgenes en 0.
+3. La primera vez que imprimas una etiqueta desde el sistema, en la ventana de impresión elegí:
+    - la impresora RPT004;
+    - márgenes **Ninguno**;
+    - escala **100 %**;
+    - sin "encabezados y pies de página".
+
+    El navegador recuerda estos ajustes.
+
+4. Si el rollo es de otro tamaño, hay que cambiarlo en el sistema (`ETIQUETA_ANCHO_MM` y `ETIQUETA_ALTO_MM` en `app.py`).
+
+**Lector de códigos Gadmic CODBAR04:** funciona como un teclado USB y no hace falta instalar nada. Lee el número de la etiqueta y aprieta Enter solo. Si al escanear aparece el número pero no se abre el pedido, el lector no está mandando el Enter: se configura escaneando el código "Add CR/Enter suffix" de su manual.
+
+---
+
+## 19. Problemas técnicos
+
+**El ícono no abre nada, o aparece "No se pudo iniciar el sistema".**
+Reiniciá la PC y tocá el ícono de nuevo. Si sigue igual, abrí `C:\LaCeleste\logs\servidor.log` con el Bloc de notas: las últimas líneas dicen qué falló.
+
+**Aviso rojo "⚠ Copia de seguridad: … no en Drive".**
+La copia se hizo en la PC, pero no se pudo copiar a Drive. Revisá que Google Drive para escritorio esté abierto y con la sesión iniciada: es el ícono de Drive junto al reloj. Al rato el sistema reintenta solo. También podés [forzar una copia](#15-forzar-y-verificar-una-copia).
+
+**Aviso rojo "⚠ Copia de seguridad: la última es del …".**
+Hace más de un día que no se hace una copia, aunque el sistema está abierto. Reiniciá la PC y abrilo con el ícono. Si el aviso sigue, mirá las últimas líneas de `logs\servidor.log`.
+
+**El instalador dice "no encontré Google Drive".**
+Instalá Google Drive para escritorio e iniciá sesión. Si Drive está instalado pero no aparece como unidad, creá en `C:\LaCeleste` un archivo `configuracion.json` con el Bloc de notas, que diga:
+
+```
+{"carpeta_drive": "C:/ruta/de/la/carpeta/de/Drive"}
+```
+
+Usá barras `/` y, al guardar, elegí *Tipo: Todos los archivos*.
+
+**El instalador dice que no pudo instalar Python.**
+Instalalo desde python.org, marcando **"Add python.exe to PATH"**, y ejecutá `instalar.bat` de nuevo.
+
+**Moví la carpeta del sistema a otro lugar y el ícono dejó de funcionar.**
+Borrá la carpeta `.venv` de adentro y ejecutá `instalar.bat` de nuevo.
+
+**La PC se rompió o hay que cambiarla.**
+En la PC nueva: [instalá el sistema](#12-instalar-por-primera-vez) con la misma cuenta de Google Drive y después [restaurá](#16-restaurar-una-copia) la copia más nueva, que va a aparecer en la lista desde Drive.

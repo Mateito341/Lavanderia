@@ -41,11 +41,25 @@ body { font-family: "Noto Sans", "DejaVu Sans", sans-serif; font-size: 11pt; lin
 .portada h1 { font-size: 30pt; color: #0071bc; margin: 18mm 0 2mm; }
 .portada .sub { font-size: 14pt; color: #4a5560; margin: 0; }
 .portada .fecha { margin-top: 10mm; color: #64707d; }
-h1 { display: none; }  /* el título va en la portada */
 h2 { color: #0071bc; font-size: 18pt; border-bottom: 3px solid #70bfea; padding-bottom: 4px;
      margin: 0 0 12px; break-before: page; break-after: avoid; }
 h3 { color: #0071bc; font-size: 13pt; margin: 18px 0 6px; break-after: avoid; }
-h2:first-of-type { break-before: auto; margin-top: 28px; }  /* "Abrir el sistema" va con el índice */
+/* Página separadora de cada parte */
+.separador { height: 250mm; display: flex; flex-direction: column; justify-content: center;
+             align-items: center; text-align: center; break-before: page; break-after: page; }
+.separador span { font-size: 14pt; color: #64707d; letter-spacing: 3px; text-transform: uppercase; }
+.separador h1 { font-size: 34pt; color: #0071bc; margin: 4mm 0; padding: 0 12mm 4mm;
+                border-bottom: 4px solid #70bfea; }
+.separador p { font-size: 13pt; color: #4a5560; }
+.separador + h2 { break-before: auto; }
+/* En la parte técnica las secciones son cortas: van seguidas */
+.tecnico h2 { break-before: auto; margin-top: 30px; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0 14px; font-size: 10pt; break-inside: avoid; }
+th, td { border: 1px solid #c9d2da; padding: 5px 8px; text-align: left; vertical-align: top; }
+th { background: #e8f5fc; }
+pre { background: #1d2329; color: #f2f4f6; padding: 8px 12px; border-radius: 6px; font-size: 9.5pt;
+      white-space: pre-wrap; word-break: break-all; break-inside: avoid; }
+pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
 p, li { orphans: 3; widows: 3; }
 img { width: 100%; border: 1px solid #c9d2da; border-radius: 6px; margin: 4px 0 10px; }
 p:has(> img) { break-inside: avoid; margin: 0; }
@@ -58,12 +72,13 @@ code { background: #eef1f4; padding: 1px 5px; border-radius: 4px; font-size: 10p
 hr { display: none; }
 a { color: #0071bc; text-decoration: none; }
 /* Índice: la primera lista numerada después de "Contenido" */
-.indice { font-size: 12pt; line-height: 1.9; }
+.indice { font-size: 11.5pt; line-height: 1.75; margin-top: 2px; }
+.indice-parte { font-weight: 700; color: #0071bc; margin: 12px 0 0; }
 """
 
 PIE = ('<div style="font-size:8px; width:100%; padding:0 15mm; color:#64707d; '
        'font-family:sans-serif; display:flex; justify-content:space-between;">'
-       '<span>La Celeste Lavandería · Manual de uso</span>'
+       '<span>La Celeste Lavandería · Manual</span>'
        '<span>Página <span class="pageNumber"></span> de <span class="totalPages"></span></span></div>')
 
 
@@ -71,20 +86,33 @@ def main():
     md = open(os.path.join(DOCS, "MANUAL.md"), encoding="utf-8").read()
     # En papel no sirve un enlace a un archivo técnico
     md = re.sub(r"\[README\]\([^)]*\)", "archivo README del sistema", md)
-    cuerpo = markdown.markdown(md, extensions=["toc", "sane_lists"],  # respeta "6." al empezar
-                               extension_configs={"toc": {"slugify": slug}})
-    cuerpo = cuerpo.replace("<p><strong>Contenido</strong></p>\n<ol>",
-                            '<h3>Contenido</h3>\n<ol class="indice">', 1)
+    cuerpo = markdown.markdown(
+        md, extensions=["toc", "sane_lists", "tables", "fenced_code"],  # sane_lists: respeta "11."
+        extension_configs={"toc": {"slugify": slug}})
+    cuerpo = re.sub(r"<h1[^>]*>.*?</h1>", "", cuerpo, count=1)  # el título va en la portada
+    cuerpo = cuerpo.replace("<p><strong>Contenido</strong></p>", "<h3>Contenido</h3>", 1)
+    cuerpo = re.sub(r"<p><strong>(Parte \d · [^<]+)</strong></p>\s*<ol",
+                    r'<p class="indice-parte">\1</p>\n<ol class="indice"', cuerpo)
+    subtitulos = {"1": "Para quien atiende el mostrador", "2": "Instalación, actualizaciones y copias de seguridad"}
+
+    def separador(m):  # grupos: 1 = id del ancla, 2 = número de parte, 3 = nombre
+        ident, n, nombre = m.group(1), m.group(2), m.group(3)
+        seccion = '<section class="tecnico">' if n == "2" else ""
+        return (f'<div class="separador" id="{ident}"><span>Parte {n}</span><h1>{nombre}</h1>'
+                f'<p>{subtitulos[n]}</p></div>{seccion}')
+    cuerpo = re.sub(r'<h1 id="([^"]+)">Parte (\d) · ([^<]+)</h1>', separador, cuerpo)
+    if '<section class="tecnico">' in cuerpo:
+        cuerpo += "</section>"
     hoy = date.today()
     portada = f"""
       <div class="portada">
         <img src="../static/marca/logo-completo.jpg" alt="">
-        <h1 style="display:block">Manual de uso</h1>
-        <p class="sub">Sistema de pedidos de la lavandería</p>
+        <h1>Manual del sistema</h1>
+        <p class="sub">Uso diario y manual técnico</p>
         <p class="fecha">{MESES[hoy.month - 1].capitalize()} {hoy.year}</p>
       </div>"""
     html = (f'<!doctype html><html lang="es"><head><meta charset="utf-8">'
-            f'<title>Manual de uso – La Celeste Lavandería</title><style>{CSS}</style></head>'
+            f'<title>Manual – La Celeste Lavandería</title><style>{CSS}</style></head>'
             f'<body>{portada}{cuerpo}</body></html>')
 
     temporal = os.path.join(DOCS, "_manual_temporal.html")  # junto a img/ para las rutas

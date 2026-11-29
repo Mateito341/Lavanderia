@@ -36,14 +36,13 @@ En `app.py`, al principio del archivo:
    - instala Python si no está (con `winget`; si no se puede, avisa que hay que instalarlo desde python.org);
    - instala las dependencias;
    - crea el acceso directo **La Celeste** en el escritorio, con el logo;
-   - lo agrega al inicio de Windows, así el sistema se abre solo al prender la PC;
    - abre el sistema.
 
 **Uso diario:** doble clic en **La Celeste**. El sistema arranca en segundo plano, sin ventanas negras, y se abre en una ventana propia (Chrome en modo aplicación, o Edge si no hay Chrome). Si ya estaba andando, solo abre la ventana. Funciona sin internet y solo se puede entrar desde esa PC (`127.0.0.1:5000`).
 
 ### Copias de seguridad
 
-- **Una por día**, automática: al abrir el sistema y después cada hora se revisa si ya se hizo la del día.
+- **Una por día**, automática: al abrir el sistema con el ícono se hace la del día, si falta, y después se revisa cada hora.
 - **Comprimida:** con 93 pedidos pesa unos 5 KB.
 - **Dónde se guarda:**
   - en `backups\` dentro de la carpeta del sistema;

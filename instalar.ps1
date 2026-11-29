@@ -43,7 +43,7 @@ Write-Host 'Instalando dependencias (puede tardar un minuto)...'
 & .venv\Scripts\python.exe -m pip install -r requirements.txt --quiet --disable-pip-version-check
 if ($LASTEXITCODE -ne 0) { throw 'Fallo la instalacion de dependencias (revisar la conexion a internet).' }
 
-# 3. Accesos directos: escritorio e inicio de Windows
+# 3. Acceso directo en el escritorio (el sistema arranca solo al tocarlo)
 $ws = New-Object -ComObject WScript.Shell
 function New-Acceso($ruta) {
     $s = $ws.CreateShortcut($ruta)
@@ -55,8 +55,13 @@ function New-Acceso($ruta) {
     $s.Save()
 }
 New-Acceso (Join-Path ([Environment]::GetFolderPath('Desktop')) 'La Celeste.lnk')
-New-Acceso (Join-Path ([Environment]::GetFolderPath('Startup')) 'La Celeste.lnk')
-Write-Host 'Accesos directos creados (escritorio e inicio de Windows).'
+Write-Host 'Acceso directo creado en el escritorio.'
+# Versiones anteriores lo agregaban al inicio de Windows: se quita
+$inicio = Join-Path ([Environment]::GetFolderPath('Startup')) 'La Celeste.lnk'
+if (Test-Path $inicio) {
+    Remove-Item $inicio -Force
+    Write-Host 'Se quito el arranque automatico al prender la PC.'
+}
 
 # 4. Copia de seguridad: avisar si no hay Google Drive
 $drive = $false
