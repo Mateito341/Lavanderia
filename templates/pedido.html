@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block titulo %}Pedido {{ p.id|codigo }}{% endblock %}
+{% from "_estado.html" import chips, botones %}
+{% block contenido %}
+<div class="tarjeta detalle">
+  <div class="detalle-cabecera">
+    <h1>Pedido Nº {{ p.id|codigo }}</h1>
+    <div class="chips">{{ chips(p, grande=true) }}</div>
+  </div>
+
+  <dl>
+    <dt>Cliente</dt>
+    <dd><a href="{{ url_for('cliente', cliente_id=p.cliente_id) }}">{{ p.nombre }} {{ p.apellido }}</a></dd>
+    <dt>Teléfono</dt><dd>{{ p.telefono }}</dd>
+    <dt>Fecha de ingreso</dt><dd>{{ p.creado|fecha }}</dd>
+    <dt>Servicios</dt><dd>{{ p.categorias }}</dd>
+    <dt>Monto</dt><dd class="monto">{{ p.monto|pesos }}</dd>
+    <dt>Ubicación</dt>
+    <dd>
+      <form method="post" action="{{ url_for('cambiar_ubicacion', pedido_id=p.id) }}" class="en-linea">
+        <select name="ubicacion">
+          {% for u in ubicaciones %}<option {% if u == p.ubicacion %}selected{% endif %}>{{ u }}</option>{% endfor %}
+        </select>
+        <button class="boton chico secundario">Cambiar</button>
+      </form>
+    </dd>
+  </dl>
+
+  <div class="acciones">
+    {{ botones(p) }}
+    <a class="boton secundario" href="{{ url_for('etiqueta', pedido_id=p.id) }}">Reimprimir etiqueta</a>
+  </div>
+</div>
+
+{% if otros %}
+<h2>Otros pedidos de {{ p.nombre }}</h2>
+<div class="tabla-scroll">
+<table>
+  <thead><tr><th>Nº</th><th>Fecha</th><th>Servicios</th><th class="num">Monto</th><th>Estado</th></tr></thead>
+  <tbody>
+  {% for o in otros %}
+    <tr data-href="{{ url_for('pedido', pedido_id=o.id) }}">
+      <td><a href="{{ url_for('pedido', pedido_id=o.id) }}">{{ o.id|codigo }}</a></td>
+      <td>{{ o.creado|fecha }}</td><td>{{ o.categorias }}</td><td class="num">{{ o.monto|pesos }}</td>
+      <td>{{ chips(o) }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

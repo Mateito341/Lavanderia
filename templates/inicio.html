@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block contenido %}
+<div class="acciones-grandes">
+  <a class="boton grande" href="{{ url_for('nuevo_pedido') }}">+ Nuevo pedido</a>
+  <a class="boton grande secundario" href="{{ url_for('pedidos') }}">Buscar / escanear pedido</a>
+</div>
+
+<h2>Pendientes: sin pagar o sin entregar ({{ pendientes|length }})</h2>
+{% with pedidos = pendientes %}{% include "_tabla_pedidos.html" %}{% endwith %}
+
+<h2>Últimos pedidos</h2>
+{% with pedidos = recientes %}{% include "_tabla_pedidos.html" %}{% endwith %}
+{% endblock %}

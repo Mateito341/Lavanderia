@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% macro mes_txt(m) %}{{ m[5:] }}/{{ m[:4] }}{% endmacro %}
+{% block titulo %}Ingresos{% endblock %}
+{% block contenido %}
+<h1>Ingresos brutos</h1>
+
+<form method="get" class="tarjeta filtros">
+  <label>Desde <input type="month" name="desde" value="{{ desde }}" required></label>
+  <label>Hasta <input type="month" name="hasta" value="{{ hasta }}" required></label>
+  <button class="boton">Ver</button>
+  <div class="atajos">
+    {% for texto, d, h in atajos %}
+      <a class="boton chico {{ '' if (d, h) == (desde, hasta) else 'secundario' }}" href="{{ url_for('ingresos', desde=d, hasta=h) }}">{{ texto }}</a>
+    {% endfor %}
+  </div>
+</form>
+
+<p class="resumen">
+  {% if desde == hasta %}Mes {{ mes_txt(desde) }}{% else %}Del {{ mes_txt(desde) }} al {{ mes_txt(hasta) }}{% endif %}
+</p>
+
+<div class="kpis">
+  <div class="kpi"><span>Total facturado</span><strong>{{ total|pesos }}</strong><small>{{ pedidos|length }} pedidos</small></div>
+  <div class="kpi si"><span>Cobrado</span><strong>{{ cobrado|pesos }}</strong></div>
+  <div class="kpi no"><span>Pendiente de cobro</span><strong>{{ pendiente|pesos }}</strong></div>
+</div>
+
+{% if desde != hasta %}
+<h2>Por mes</h2>
+<div class="tabla-scroll">
+<table>
+  <thead><tr><th>Mes</th><th class="num">Pedidos</th><th class="num">Total</th><th class="num">Cobrado</th><th class="num">Pendiente</th></tr></thead>
+  <tbody>
+  {% for h in por_mes %}
+    <tr data-href="{{ url_for('ingresos', desde=h.mes, hasta=h.mes) }}">
+      <td><a href="{{ url_for('ingresos', desde=h.mes, hasta=h.mes) }}">{{ mes_txt(h.mes) }}</a></td>
+      <td class="num">{{ h.cant }}</td><td class="num">{{ h.total|pesos }}</td>
+      <td class="num">{{ h.cobrado|pesos }}</td><td class="num">{{ (h.total - h.cobrado)|pesos }}</td></tr>
+  {% else %}
+    <tr><td colspan="5" class="vacio">No hay pedidos en este rango.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+
+<h2>Pedidos {{ 'del mes' if desde == hasta else 'del período' }}</h2>
+{% include "_tabla_pedidos.html" %}
+{% endblock %}

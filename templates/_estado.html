@@ -1,0 +1,26 @@
+{# Chips y botones de estado de un pedido `p`. #}
+{% macro chip_pago(p, grande=false) -%}
+  {% if p.pagado %}<span class="chip si{{ ' grande' if grande }}">Pagado</span>{% else %}<span class="chip no{{ ' grande' if grande }}">No pagado</span>{% endif %}
+{%- endmacro %}
+
+{% macro chip_entrega(p, grande=false) -%}
+  {% if p.entregado %}<span class="chip si{{ ' grande' if grande }}">Entregado</span>{% else %}<span class="chip pendiente{{ ' grande' if grande }}">No entregado</span>{% endif %}
+{%- endmacro %}
+
+{% macro chips(p, grande=false) -%}
+  {{ chip_pago(p, grande) }} {{ chip_entrega(p, grande) }}
+{%- endmacro %}
+
+{% macro botones(p, volver='') -%}
+  {% for campo, si, no in [('pagado', '✔ Marcar como PAGADO', 'Marcar como NO pagado'),
+                            ('entregado', '✔ Marcar como ENTREGADO', 'Marcar como NO entregado')] %}
+    <form method="post" action="{{ url_for('cambiar_estado', pedido_id=p.id, campo=campo) }}">
+      {% if volver %}<input type="hidden" name="volver" value="{{ volver }}">{% endif %}
+      {% if p[campo] %}
+        <input type="hidden" name="valor" value="0"><button class="boton peligro">{{ no }}</button>
+      {% else %}
+        <input type="hidden" name="valor" value="1"><button class="boton exito grande">{{ si }}</button>
+      {% endif %}
+    </form>
+  {% endfor %}
+{%- endmacro %}

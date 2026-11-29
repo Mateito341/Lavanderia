@@ -1,0 +1,25 @@
+{# Selector "buscar por" + campo de texto. Espera `buscar_por` (dict), `por` y `q`. #}
+<label>Buscar por
+  <select name="por" id="buscar-por">
+    {% for clave, texto in buscar_por.items() %}
+      <option value="{{ clave }}" {% if clave == por %}selected{% endif %}>{{ texto }}</option>
+    {% endfor %}
+  </select>
+</label>
+<label class="crece"><span id="buscar-etiqueta">{{ buscar_por[por] }}</span>
+  <input name="q" id="buscar-q" value="{{ q }}" autofocus autocomplete="off">
+</label>
+<script>
+  (() => {
+    const sel = document.getElementById('buscar-por'), q = document.getElementById('buscar-q');
+    const ayuda = {pedido: 'Escaneá la etiqueta o escribí el número', nombre: 'Ej: María',
+                   apellido: 'Ej: González', telefono: 'Ej: 3412675809'};
+    function actualizar() {
+      document.getElementById('buscar-etiqueta').textContent = sel.options[sel.selectedIndex].text;
+      q.placeholder = ayuda[sel.value];
+      q.inputMode = (sel.value === 'pedido' || sel.value === 'telefono') ? 'numeric' : 'text';
+    }
+    sel.addEventListener('change', () => { actualizar(); q.focus(); q.select(); });
+    actualizar();
+  })();
+</script>

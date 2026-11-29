@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block titulo %}Nuevo pedido{% endblock %}
+{% block contenido %}
+<h1>Nuevo pedido</h1>
+{% set tipo = form.get('tipo_cliente', 'existente') %}
+<form method="post" class="tarjeta formulario">
+  <fieldset>
+    <legend>Cliente</legend>
+    <div class="opciones-tipo">
+      <label><input type="radio" name="tipo_cliente" value="existente" {% if tipo != 'nuevo' %}checked{% endif %}> Cliente existente</label>
+      <label><input type="radio" name="tipo_cliente" value="nuevo" {% if tipo == 'nuevo' %}checked{% endif %}> Cliente nuevo</label>
+    </div>
+
+    <div id="bloque-existente">
+      <label>Nombre del cliente
+        <input name="cliente" list="lista-clientes" autocomplete="off" placeholder="Empezá a escribir el nombre…" value="{{ form.get('cliente', '') }}">
+      </label>
+      <datalist id="lista-clientes">
+        {% for c in clientes %}<option value="{{ c.nombre }} {{ c.apellido }} ({{ c.telefono }})">{% endfor %}
+      </datalist>
+      <small>Elegí de la lista: se muestra el teléfono para distinguir clientes con el mismo nombre.</small>
+    </div>
+
+    <div id="bloque-nuevo" class="fila-3">
+      <label>Nombre <input name="nombre" value="{{ form.get('nombre', '') }}"></label>
+      <label>Apellido <input name="apellido" value="{{ form.get('apellido', '') }}"></label>
+      <label>Teléfono <input name="telefono" inputmode="tel" value="{{ form.get('telefono', '') }}"></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Servicios</legend>
+    {% set elegidas = form.getlist('categorias') if form.getlist is defined else [] %}
+    <div class="checks">
+      {% for cat in categorias %}
+        <label class="check"><input type="checkbox" name="categorias" value="{{ cat }}" {% if cat in elegidas %}checked{% endif %}> {{ cat }}</label>
+      {% endfor %}
+    </div>
+  </fieldset>
+
+  <div class="fila-2">
+    <label>Monto ($)
+      <input name="monto" inputmode="decimal" required placeholder="Ej: 12500" value="{{ form.get('monto', '') }}">
+    </label>
+    <label>Ubicación
+      <select name="ubicacion" required>
+        <option value="">— Elegir —</option>
+        {% for u in ubicaciones %}<option {% if form.get('ubicacion') == u %}selected{% endif %}>{{ u }}</option>{% endfor %}
+      </select>
+    </label>
+  </div>
+
+  <label class="check"><input type="checkbox" name="pagado" value="1" {% if form.get('pagado') %}checked{% endif %}> Ya está pagado</label>
+
+  <button class="boton grande" type="submit">Guardar e imprimir etiqueta</button>
+</form>
+
+<script>
+  // Muestra solo los campos del tipo de cliente elegido
+  function actualizar() {
+    const nuevo = document.querySelector('input[name=tipo_cliente]:checked').value === 'nuevo';
+    document.getElementById('bloque-nuevo').hidden = !nuevo;
+    document.getElementById('bloque-existente').hidden = nuevo;
+  }
+  document.querySelectorAll('input[name=tipo_cliente]').forEach(r => r.addEventListener('change', actualizar));
+  actualizar();
+</script>
+{% endblock %}

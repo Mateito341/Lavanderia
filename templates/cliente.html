@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block titulo %}{{ c.nombre }} {{ c.apellido }}{% endblock %}
+{% from "_estado.html" import chips, botones %}
+{% block contenido %}
+<div class="detalle-cabecera">
+  <h1>{{ c.nombre }} {{ c.apellido }}</h1>
+  <a class="boton chico secundario" href="{{ url_for('editar_cliente', cliente_id=c.id) }}">Editar datos</a>
+</div>
+<p>Tel: <strong>{{ c.telefono }}</strong> · {{ pedidos|length }} pedidos
+  {% if deuda %}· <span class="chip no">Debe {{ deuda|pesos }}</span>{% endif %}</p>
+
+{% if pedidos %}
+  {% set p = pedidos[0] %}
+  <div class="tarjeta detalle">
+    <div class="detalle-cabecera">
+      <h2>Pedido más reciente: Nº {{ p.id|codigo }}</h2>
+      <div class="chips">{{ chips(p, grande=true) }}</div>
+    </div>
+    <dl>
+      <dt>Fecha</dt><dd>{{ p.creado|fecha }}</dd>
+      <dt>Servicios</dt><dd>{{ p.categorias }}</dd>
+      <dt>Monto</dt><dd class="monto">{{ p.monto|pesos }}</dd>
+      <dt>Ubicación</dt><dd>{{ p.ubicacion }}</dd>
+    </dl>
+    <div class="acciones">
+      {{ botones(p, volver=url_for('cliente', cliente_id=c.id)) }}
+      <a class="boton secundario" href="{{ url_for('pedido', pedido_id=p.id) }}">Ver detalle completo</a>
+    </div>
+  </div>
+
+  {% if pedidos|length > 1 %}
+  <h2>Pedidos anteriores</h2>
+  <div class="tabla-scroll">
+  <table>
+    <thead><tr><th>Nº</th><th>Fecha</th><th>Servicios</th><th class="num">Monto</th><th>Estado</th></tr></thead>
+    <tbody>
+    {% for o in pedidos[1:] %}
+      <tr data-href="{{ url_for('pedido', pedido_id=o.id) }}">
+        <td><a href="{{ url_for('pedido', pedido_id=o.id) }}">{{ o.id|codigo }}</a></td>
+        <td>{{ o.creado|fecha }}</td><td>{{ o.categorias }}</td><td class="num">{{ o.monto|pesos }}</td>
+        <td>{{ chips(o) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+{% else %}
+  <p>Este cliente todavía no tiene pedidos.</p>
+{% endif %}
+{% endblock %}

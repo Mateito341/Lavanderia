@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block titulo %}Clientes{% endblock %}
+{% block contenido %}
+<h1>Clientes</h1>
+
+<form method="get" class="tarjeta filtros">
+  {% include "_buscador.html" %}
+  <button class="boton">Buscar</button>
+  {% if q %}<a class="boton secundario" href="{{ url_for('clientes', por=por) }}">Ver todos</a>{% endif %}
+</form>
+
+{% if q and not clientes %}
+  <div class="aviso error">No se encontró ningún cliente con «{{ q }}».</div>
+{% else %}
+  <p class="resumen">{{ clientes|length }} cliente{{ '' if clientes|length == 1 else 's' }}{% if q %} con «{{ q }}» (elegí por teléfono){% endif %}</p>
+  <div class="tabla-scroll">
+  <table>
+    <thead><tr><th>Cliente</th><th>Teléfono</th><th class="num">Pedidos</th><th>Último pedido</th><th>Debe</th><th>Sin entregar</th></tr></thead>
+    <tbody>
+    {% for c in clientes %}
+      <tr data-href="{{ url_for('cliente', cliente_id=c.id) }}">
+        <td><a href="{{ url_for('cliente', cliente_id=c.id) }}">{{ c.nombre }} {{ c.apellido }}</a></td>
+        <td>{{ c.telefono }}</td>
+        <td class="num">{{ c.cant }}</td>
+        <td>{{ c.ultimo|fecha if c.ultimo else '—' }}</td>
+        <td>{% if c.deuda %}<span class="chip no">{{ c.deuda|pesos }}</span>{% else %}—{% endif %}</td>
+        <td>{% if c.sin_entregar %}<span class="chip pendiente">{{ c.sin_entregar }}</span>{% else %}—{% endif %}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="vacio">Todavía no hay clientes.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+{% endif %}
+{% endblock %}

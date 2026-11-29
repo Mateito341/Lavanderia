@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}{{ NOMBRE_LAVANDERIA }}{% endblock %}</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='marca/icono-azul.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="barra">
+    <a class="marca" href="{{ url_for('inicio') }}">
+      <img src="{{ url_for('static', filename='marca/icono-blanco.png') }}" alt="">
+      <span><b>{{ NOMBRE_LAVANDERIA|upper }}</b><small>LAVANDERÍA</small></span>
+    </a>
+    <nav>
+      <a href="{{ url_for('nuevo_pedido') }}">+ Nuevo pedido</a>
+      <a href="{{ url_for('pedidos') }}">Pedidos</a>
+      <a href="{{ url_for('clientes') }}">Clientes</a>
+      <a href="{{ url_for('ingresos') }}">Ingresos</a>
+      {% if login_activo and session.ok %}<a href="{{ url_for('logout') }}">Salir</a>{% endif %}
+    </nav>
+  </header>
+  <main>
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in mensajes %}<div class="aviso {{ cat }}">{{ msg }}</div>{% endfor %}
+    {% endwith %}
+    {% block contenido %}{% endblock %}
+  </main>
+  <script>
+    // Filas de tabla clicables: tocar la fila abre el detalle (salvo que se toque un link/botón)
+    document.addEventListener('click', e => {
+      const fila = e.target.closest('tr[data-href]');
+      if (fila && !e.target.closest('a, button, input, select')) location.href = fila.dataset.href;
+    });
+  </script>
+</body>
+</html>

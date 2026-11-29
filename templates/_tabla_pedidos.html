@@ -1,0 +1,24 @@
+{# Tabla reutilizable. Espera `pedidos` con nombre/apellido del cliente. Tocar una fila abre el pedido. #}
+{% from "_estado.html" import chip_pago, chip_entrega %}
+<div class="tabla-scroll">
+<table class="tabla-pedidos">
+  <thead><tr><th>Nº</th><th>Fecha</th><th>Cliente</th><th>Servicios</th><th>Ubicación</th><th class="num">Monto</th><th>Pago</th><th>Entrega</th><th></th></tr></thead>
+  <tbody>
+  {% for p in pedidos %}
+    <tr data-href="{{ url_for('pedido', pedido_id=p.id) }}">
+      <td><a href="{{ url_for('pedido', pedido_id=p.id) }}">{{ p.id|codigo }}</a></td>
+      <td>{{ p.creado|fecha_corta }}</td>
+      <td class="ajusta"><a href="{{ url_for('cliente', cliente_id=p.cliente_id) }}">{{ p.nombre }} {{ p.apellido }}</a></td>
+      <td class="ajusta">{{ p.categorias }}</td>
+      <td>{{ p.ubicacion }}</td>
+      <td class="num">{{ p.monto|pesos }}</td>
+      <td>{{ chip_pago(p) }}</td>
+      <td>{{ chip_entrega(p) }}</td>
+      <td><a class="boton chico secundario" href="{{ url_for('etiqueta', pedido_id=p.id) }}" title="Ver / reimprimir etiqueta" aria-label="Etiqueta">🏷</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="9" class="vacio">No hay pedidos.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>

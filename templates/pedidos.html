@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block titulo %}Pedidos{% endblock %}
+{% block contenido %}
+<h1>Pedidos</h1>
+
+<form method="get" class="tarjeta filtros">
+  {% include "_buscador.html" %}
+  <label>Pago
+    <select name="pagado" onchange="this.form.submit()">
+      <option value="">Todos</option>
+      <option value="si" {% if pagado == 'si' %}selected{% endif %}>Pagados</option>
+      <option value="no" {% if pagado == 'no' %}selected{% endif %}>No pagados</option>
+    </select>
+  </label>
+  <label>Entrega
+    <select name="entregado" onchange="this.form.submit()">
+      <option value="">Todos</option>
+      <option value="si" {% if entregado == 'si' %}selected{% endif %}>Entregados</option>
+      <option value="no" {% if entregado == 'no' %}selected{% endif %}>No entregados</option>
+    </select>
+  </label>
+  <button class="boton">Buscar</button>
+  {% if q or pagado or entregado %}<a class="boton secundario" href="{{ url_for('pedidos', por=por) }}">Limpiar</a>{% endif %}
+</form>
+
+{% if q and por == 'pedido' and not pedidos %}
+  <div class="aviso error">No existe el pedido «{{ q }}»{% if pagado or entregado %} con esos filtros{% endif %}.</div>
+{% endif %}
+
+<p class="resumen">{{ cantidad }} pedido{{ '' if cantidad == 1 else 's' }} · Total {{ suma|pesos }} · Tocá un pedido para ver el detalle</p>
+
+{% include "_tabla_pedidos.html" %}
+
+{% if paginas > 1 %}
+<div class="paginacion">
+  {% if pagina > 1 %}<a class="boton secundario" href="{{ url_for('pedidos', q=q, por=por, pagado=pagado, entregado=entregado, pagina=pagina - 1) }}">← Anteriores</a>{% endif %}
+  <span>Página {{ pagina }} de {{ paginas }}</span>
+  {% if pagina < paginas %}<a class="boton secundario" href="{{ url_for('pedidos', q=q, por=por, pagado=pagado, entregado=entregado, pagina=pagina + 1) }}">Siguientes →</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}
