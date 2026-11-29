@@ -221,6 +221,48 @@ r = subprocess.run([sys.executable, os.path.join(RAIZ, "respaldo.py"), "verifica
                    capture_output=True, text=True, cwd=RAIZ)
 assert r.returncode == 1 and "NO SIRVE" in r.stdout
 
+# restaurar: se agrega un pedido después de la copia y al restaurar desaparece
+ok(nuevo(tipo_cliente="existente", cliente="Ana Pérez (1123456789)", categorias=["Peluche"],
+         monto="777", ubicacion="Estantería 1"), 302)
+assert respaldo.contar(DB) == (2, 4)
+assert not respaldo.restaurar_con_confirmacion(local, DB, preguntar=lambda _: "no")
+assert respaldo.contar(DB) == (2, 4)  # cancelado: no cambió nada
+assert respaldo.restaurar_con_confirmacion(local, DB, preguntar=lambda _: "si")
+assert respaldo.contar(DB) == (2, 3)
+assert "$ 777" not in texto("/pedidos")  # funciona con el sistema "abierto"
+resguardos = sorted(n for n in os.listdir(respaldo.carpeta_local(DB)) if n.startswith("antes-de-restaurar"))
+assert len(resguardos) == 1
+resguardo = os.path.join(respaldo.carpeta_local(DB), resguardos[0])
+assert respaldo.verificar(resguardo)["pedidos"] == 4  # se puede deshacer
+respaldo.restaurar(resguardo, DB)
+assert respaldo.contar(DB) == (2, 4) and "$ 777" in texto("/pedidos")
+try:
+    respaldo.restaurar(danada, DB)  # una copia dañada no toca nada
+    raise AssertionError("debió rechazar la copia dañada")
+except ValueError:
+    pass
+assert respaldo.contar(DB) == (2, 4)
+# copia de una versión vieja (sin "observaciones"): al restaurar se agrega la columna
+vieja_db = os.path.join(tempfile.mkdtemp(), "vieja.db")
+con = sqlite3.connect(vieja_db)
+con.executescript("""
+  CREATE TABLE clientes (id INTEGER PRIMARY KEY AUTOINCREMENT, nombre TEXT NOT NULL,
+    apellido TEXT NOT NULL, telefono TEXT NOT NULL UNIQUE, creado TEXT NOT NULL);
+  CREATE TABLE pedidos (id INTEGER PRIMARY KEY AUTOINCREMENT, cliente_id INTEGER NOT NULL,
+    categorias TEXT NOT NULL, monto REAL NOT NULL, ubicacion TEXT NOT NULL,
+    pagado INTEGER NOT NULL DEFAULT 0, creado TEXT NOT NULL);
+  INSERT INTO clientes VALUES (1, 'Vieja', 'Copia', '3410000000', '2026-01-01 10:00:00');
+  INSERT INTO pedidos VALUES (1, 1, 'Peluche', 100, 'Estantería 1', 1, '2026-01-01 10:00:00');""")
+con.commit()
+con.close()
+vieja_gz = os.path.join(tempfile.mkdtemp(), "lavanderia-2026-01-01.db.gz")
+respaldo.crear_copia(vieja_db, vieja_gz)
+assert respaldo.restaurar_con_confirmacion(vieja_gz, DB, preguntar=lambda _: "SI")
+assert "Vieja Copia" in texto("/pedidos/1") and "No entregado" in texto("/pedidos/1")
+respaldo.restaurar(resguardo, DB)  # volver a los datos de la prueba
+assert respaldo.contar(DB) == (2, 4)
+c.post("/pedidos/4/borrar")
+
 # limpieza: últimos 30 días + la primera de cada mes
 viejas = tempfile.mkdtemp()
 fechas = [hoy - timedelta(days=d) for d in range(0, 120, 3)]

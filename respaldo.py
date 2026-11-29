@@ -93,6 +93,57 @@ def verificar(ruta_gz):
     return resultado
 
 
+def contar(db_path):
+    """(clientes, pedidos) de una base; (0, 0) si no existe o está vacía."""
+    if not os.path.exists(db_path):
+        return 0, 0
+    con = sqlite3.connect(db_path)
+    try:
+        return tuple(con.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
+                     for t in ("clientes", "pedidos"))
+    except sqlite3.Error:
+        return 0, 0
+    finally:
+        con.close()
+
+
+def restaurar(ruta_gz, db_path):
+    """Reemplaza el contenido de la base por el de una copia.
+
+    Antes guarda lo actual en backups/antes-de-restaurar-<fecha_hora>.db.gz (para
+    poder deshacer). Usa la API de copia de SQLite, así funciona con el sistema
+    abierto. Devuelve la ruta de esa copia de resguardo (o None si no había base).
+    """
+    v = verificar(ruta_gz)
+    if not v["ok"]:
+        raise ValueError(f"la copia no sirve: {v['error']}")
+    carpeta = carpeta_local(db_path)
+    os.makedirs(carpeta, exist_ok=True)
+    resguardo = None
+    if os.path.exists(db_path):
+        marca = datetime.now().strftime("%Y-%m-%d_%H%M%S")
+        resguardo = os.path.join(carpeta, f"antes-de-restaurar-{marca}.db.gz")
+        n = 2
+        while os.path.exists(resguardo):  # nunca pisar otro resguardo (ni la copia a restaurar)
+            resguardo = os.path.join(carpeta, f"antes-de-restaurar-{marca}-{n}.db.gz")
+            n += 1
+        crear_copia(db_path, resguardo)
+    fd, temporal = tempfile.mkstemp(suffix=".db")
+    os.close(fd)
+    try:
+        with gzip.open(ruta_gz, "rb") as f_in, open(temporal, "wb") as f_out:
+            shutil.copyfileobj(f_in, f_out)
+        origen = sqlite3.connect(temporal)
+        destino = sqlite3.connect(db_path)
+        with destino:
+            origen.backup(destino)
+        destino.close()
+        origen.close()
+    finally:
+        os.remove(temporal)
+    return resguardo
+
+
 def limpiar(carpeta, hoy):
     """Borra copias viejas: deja los últimos 30 días y la primera de cada mes."""
     fechas = sorted(PATRON.match(n).group(1) for n in os.listdir(carpeta) if PATRON.match(n))
@@ -170,14 +221,39 @@ def mostrar_verificacion(ruta):
     return True
 
 
+def restaurar_con_confirmacion(ruta, db_path, preguntar=input):
+    if not mostrar_verificacion(ruta):
+        return False
+    clientes, pedidos = contar(db_path)
+    print(f"\nAhora el sistema tiene: {clientes} clientes y {pedidos} pedidos.")
+    print("Si restaurás, esos datos se reemplazan por los de la copia.")
+    print("(Antes se guarda una copia de lo actual, por si hay que deshacer.)")
+    if preguntar("\nEscribí SI para restaurar: ").strip().upper() != "SI":
+        print("Cancelado. No se cambió nada.")
+        return False
+    resguardo = restaurar(ruta, db_path)
+    from app import init_db
+    init_db()  # si la copia es de una versión vieja, agrega las columnas nuevas
+    clientes, pedidos = contar(db_path)
+    print(f"\n✔ Restaurado: ahora hay {clientes} clientes y {pedidos} pedidos.")
+    print("  Recargá la página del sistema (F5) para ver los datos.")
+    if resguardo:
+        print(f"  Lo que había antes quedó guardado en:\n  {resguardo}")
+        print("  Para deshacer, restaurá ese archivo de la misma forma.")
+    return True
+
+
 if __name__ == "__main__":
     # python respaldo.py                      → hace (si falta) y verifica la copia de hoy
     # python respaldo.py verificar ARCHIVO     → revisa una copia cualquiera (.db.gz)
+    # python respaldo.py restaurar ARCHIVO     → vuelve la base a esa copia (pide confirmación)
     import sys
     if len(sys.argv) >= 3 and sys.argv[1] == "verificar":
         ok = all([mostrar_verificacion(r) for r in sys.argv[2:]])
         sys.exit(0 if ok else 1)
     from app import DB_PATH
+    if len(sys.argv) == 3 and sys.argv[1] == "restaurar":
+        sys.exit(0 if restaurar_con_confirmacion(sys.argv[2], DB_PATH) else 1)
     est = respaldo_diario(DB_PATH)
     if est["error"]:
         print(f"\n✗ {est['error']}")

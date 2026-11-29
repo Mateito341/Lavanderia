@@ -54,11 +54,21 @@ En `app.py`, al principio del archivo:
 - **Copia manual:** `.venv\Scripts\python.exe respaldo.py`.
 - **Revisar cualquier copia**, por ejemplo una bajada de Drive: `.venv\Scripts\python.exe respaldo.py verificar "D:\Mi unidad\Backups La Celeste\lavanderia-2026-11-29.db.gz"`. Muestra si está sana, cuántos clientes y pedidos tiene y cuál es el último pedido.
 
-**Restaurar una copia:**
+**Restaurar una copia** (no hace falta cerrar el sistema):
 
-1. Cerrar el sistema: Administrador de tareas → finalizar los procesos `pythonw.exe`.
-2. Descomprimir el `.db.gz` elegido con 7-Zip.
-3. Renombrar el archivo a `lavanderia.db` y reemplazar el de la carpeta del sistema.
+```
+.venv\Scripts\python.exe respaldo.py restaurar "D:\Mi unidad\Backups La Celeste\lavanderia-2026-11-29.db.gz"
+```
+
+El comando:
+
+- verifica la copia;
+- muestra cuántos pedidos hay ahora y cuántos tiene la copia;
+- pide escribir **SI**;
+- guarda lo actual en `backups\antes-de-restaurar-<fecha_hora>.db.gz`. Para deshacer, se restaura ese archivo de la misma forma;
+- reemplaza los datos. Después hay que recargar el sistema con F5.
+
+Si la copia es de una versión anterior del sistema, se adapta sola.
 
 ### Actualizar el sistema
 
