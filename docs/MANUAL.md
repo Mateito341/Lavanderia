@@ -293,7 +293,7 @@ Se abre una ventana negra que ya está en la carpeta correcta. Los comandos se c
 
 **Antes:** instalá **Google Drive para escritorio** (drive.google.com/download) e iniciá sesión con la cuenta donde se van a guardar las copias. Al terminar, en *Este equipo* aparece una unidad "Google Drive" (por ejemplo `D:` o `G:`).
 
-1. Descargá el sistema: **[Lavanderia-main.zip](https://github.com/Mateito341/Lavanderia/archive/refs/heads/main.zip)**. También se puede bajar desde la página del proyecto, https://github.com/Mateito341/Lavanderia, con el botón verde **Code → Download ZIP**.
+1. Descargá el sistema desde GitHub: entrá a https://github.com/Mateito341/Lavanderia y tocá el botón verde **Code → Download ZIP**.
 2. Clic derecho en el ZIP → **Extraer todo…** → escribí `C:\` → **Extraer**. Se crea `C:\Lavanderia-main`.
 3. Renombrá esa carpeta a **`LaCeleste`**. Tiene que quedar `C:\LaCeleste\instalar.bat`.
     - Puede ir en otra carpeta, siempre que sea fija y **no** esté dentro de OneDrive, Google Drive, el Escritorio, Documentos ni "Archivos de programa".
@@ -335,7 +335,7 @@ Cuando haya una versión nueva, conviene hacerlo **fuera del horario de atenció
 
 ### Sin el script (a mano)
 
-1. Descargá la última versión: **[Lavanderia-main.zip](https://github.com/Mateito341/Lavanderia/archive/refs/heads/main.zip)**.
+1. Descargá la última versión desde GitHub: entrá a https://github.com/Mateito341/Lavanderia y tocá el botón verde **Code → Download ZIP**.
 2. Extraelo, abrí la carpeta `Lavanderia-main`, seleccioná **todo** lo de adentro y copialo **encima** de `C:\LaCeleste`. Cuando pregunte, elegí **Reemplazar los archivos en el destino**.
 3. Doble clic en **`instalar.bat`**.
 4. Reiniciá la PC y abrí el sistema con el ícono.

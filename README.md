@@ -31,7 +31,7 @@ En `app.py`, al principio del archivo:
 
 **Antes:** instalar **Google Drive para escritorio** (drive.google.com/download) e iniciar sesión con la cuenta donde se quieren guardar las copias de seguridad.
 
-1. Descargar [Lavanderia-main.zip](https://github.com/Mateito341/Lavanderia/archive/refs/heads/main.zip) (o en GitHub: **Code → Download ZIP**). Descomprimir en una carpeta fija, por ejemplo `C:\LaCeleste`.
+1. Descargar desde GitHub: en https://github.com/Mateito341/Lavanderia, botón verde **Code → Download ZIP**. Descomprimir en una carpeta fija, por ejemplo `C:\LaCeleste`.
 2. Doble clic en **`instalar.bat`**. Si Windows muestra "Windows protegió su PC", tocar *Más información → Ejecutar de todas formas*. El instalador:
    - instala Python si no está (con `winget`; si no se puede, avisa que hay que instalarlo desde python.org);
    - instala las dependencias;
