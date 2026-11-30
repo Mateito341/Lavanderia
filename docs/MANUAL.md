@@ -260,7 +260,7 @@ Esta parte es para quien instala y mantiene el sistema. Quien atiende el mostrad
 
 ### F5: recargar la pantalla
 
-El sistema funciona dentro de una ventana de navegador. Apretando **F5** se recarga la pantalla y muestra los datos actualizados. Hay que hacerlo después de **restaurar una copia** o de **actualizar el sistema**, y en cualquier momento en que la pantalla no muestre un cambio. Recargar nunca borra nada.
+El sistema se abre en su propia ventana, como un programa. Con esa ventana activa, apretando **F5** se recarga la pantalla y muestra los datos actualizados. Hay que hacerlo después de **restaurar una copia** o de **actualizar el sistema**, y en cualquier momento en que la pantalla no muestre un cambio. Recargar nunca borra nada.
 
 ### Dónde está cada cosa
 
@@ -437,7 +437,7 @@ El sistema queda funcionando en segundo plano aunque se cierre la ventana. Para 
     - escala **100 %**;
     - sin "encabezados y pies de página".
 
-    El navegador recuerda estos ajustes.
+    El sistema recuerda estos ajustes para las próximas veces.
 
 4. Si el rollo es de otro tamaño, hay que cambiarlo en el sistema (`ETIQUETA_ANCHO_MM` y `ETIQUETA_ALTO_MM` en `app.py`).
 
