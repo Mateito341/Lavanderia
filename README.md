@@ -25,7 +25,7 @@ En `app.py`, al principio del archivo:
 - `CATEGORIAS`: los servicios (tomados del Google Form original).
 - `UBICACIONES`: las estanterías del local (Estantería 1 a 7).
 - `NOMBRE_LAVANDERIA`
-- `ETIQUETA_ANCHO_MM` / `ETIQUETA_ALTO_MM`: el tamaño del rollo de etiquetas (por defecto 60 × 40 mm).
+- `ETIQUETA_ANCHO_MM` / `ETIQUETA_ALTO_MM`: el tamaño del rollo de etiquetas (80 × 50 mm). El diseño de la etiqueta se adapta solo al tamaño.
 
 ## Instalar en la PC del negocio (Windows)
 
@@ -100,7 +100,7 @@ La preparación paso a paso está en la sección 20 del [manual](docs/MANUAL.md#
 **Impresora 3nStar RPT004 (etiquetas térmicas):**
 
 1. Instalar el driver de Windows desde la web de 3nStar.
-2. En *Preferencias de impresión* del driver, configurar el tamaño de papel igual al rollo (ej. 60 × 40 mm) y márgenes en 0.
+2. En *Preferencias de impresión* del driver, configurar el tamaño de papel igual al rollo (**80 × 50 mm**) y márgenes en 0.
 3. La primera vez que imprimas desde el navegador, elegí la RPT004, márgenes **Ninguno**, escala **100 %** y desactivá "encabezados y pies de página". Chrome recuerda estos ajustes.
 4. Si el rollo es de otro tamaño, cambiá `ETIQUETA_ANCHO_MM` / `ETIQUETA_ALTO_MM`.
 

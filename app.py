@@ -43,9 +43,9 @@ CATEGORIAS = [
 # Estanterías del local (tomadas del Google Form)
 UBICACIONES = [f"Estantería {n}" for n in range(1, 8)]
 
-# Tamaño de la etiqueta (RPT004 imprime hasta ~108 mm de ancho, a 203 dpi)
-ETIQUETA_ANCHO_MM = 60
-ETIQUETA_ALTO_MM = 40
+# Tamaño del rollo de etiquetas de la RPT004 (203 dpi). El diseño se adapta solo.
+ETIQUETA_ANCHO_MM = 80
+ETIQUETA_ALTO_MM = 50
 
 ZONA = ZoneInfo("America/Argentina/Buenos_Aires")
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -205,7 +205,8 @@ def _f_fecha_corta(texto):
 def svg_codigo_barras(texto):
     buf = io.BytesIO()
     barcode.get("code128", texto, writer=SVGWriter()).write(
-        buf, {"write_text": False, "module_width": 0.375,
+        # Barras de 4 puntos de la impresora (0,5 mm) en rollos anchos; 3 puntos en chicos
+        buf, {"write_text": False, "module_width": 0.5 if ETIQUETA_ANCHO_MM >= 70 else 0.375,
               "module_height": 12, "quiet_zone": 3})
     svg = buf.getvalue().decode()
     return Markup(svg[svg.index("<svg"):])

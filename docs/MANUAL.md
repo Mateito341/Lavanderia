@@ -430,7 +430,7 @@ El sistema queda funcionando en segundo plano aunque se cierre la ventana. Para 
 **Impresora de etiquetas 3nStar RPT004:**
 
 1. Instalá el driver de Windows desde la web de 3nStar.
-2. En *Preferencias de impresión* del driver, configurá el tamaño de papel igual al rollo (por ejemplo 60 × 40 mm) y los márgenes en 0.
+2. En *Preferencias de impresión* del driver, configurá el tamaño de papel igual al rollo, **80 × 50 mm**, y los márgenes en 0.
 3. La primera vez que imprimas una etiqueta desde el sistema, en la ventana de impresión elegí:
     - la impresora RPT004;
     - márgenes **Ninguno**;
