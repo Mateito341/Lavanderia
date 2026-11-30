@@ -296,7 +296,6 @@ Se abre una ventana negra que ya está en la carpeta correcta. Los comandos se c
 1. Descargá el sistema desde GitHub: entrá a https://github.com/Mateito341/Lavanderia y tocá el botón verde **Code → Download ZIP**.
 2. Clic derecho en el ZIP → **Extraer todo…** → escribí `C:\` → **Extraer**. Se crea `C:\Lavanderia-main`.
 3. Renombrá esa carpeta a **`LaCeleste`**. Tiene que quedar `C:\LaCeleste\instalar.bat`.
-    - Puede ir en otra carpeta, siempre que sea fija y **no** esté dentro de OneDrive, Google Drive, el Escritorio, Documentos ni "Archivos de programa".
 4. Doble clic en **`instalar.bat`**. Si aparece "Windows protegió su PC": *Más información → Ejecutar de todas formas*.
 5. Esperá a que termine. Tiene que mostrar:
     - **Python OK** (si no estaba, lo instala solo);
