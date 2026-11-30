@@ -318,8 +318,6 @@ Se abre una ventana negra que ya está en la carpeta correcta. Los comandos se c
 
 ## 13. Actualizar el sistema
 
-Cuando haya una versión nueva, conviene hacerlo **fuera del horario de atención**, porque el sistema se cierra unos segundos.
-
 1. En la carpeta `C:\LaCeleste`, doble clic en **`actualizar.bat`**.
 2. Se abre una ventana negra que hace todo solo:
     - guarda una copia de los datos (`antes-de-actualizar-…`);
