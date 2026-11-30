@@ -34,7 +34,8 @@ Este manual tiene dos partes:
 17. [Cerrar o reiniciar el sistema](#17-cerrar-o-reiniciar-el-sistema)
 18. [Impresora y lector de códigos](#18-impresora-y-lector-de-códigos)
 19. [Problemas técnicos](#19-problemas-técnicos)
-20. [Actualizar desde otra computadora (SSH)](#20-actualizar-desde-otra-computadora-ssh)
+20. [Conectarse a la PC del negocio desde otra computadora](#20-conectarse-a-la-pc-del-negocio-desde-otra-computadora)
+21. [Actualizar desde otra computadora (SSH)](#21-actualizar-desde-otra-computadora-ssh)
 
 ---
 
@@ -476,9 +477,40 @@ En la PC nueva: [instalá el sistema](#12-instalar-por-primera-vez) con la misma
 
 ---
 
-## 20. Actualizar desde otra computadora (SSH)
+## 20. Conectarse a la PC del negocio desde otra computadora
 
-Sirve para actualizar o revisar el sistema **sin ir al local**, desde otra computadora. Se usan dos herramientas gratuitas:
+Con **Escritorio remoto de Chrome** (gratis, de Google) se ve la pantalla de la PC del negocio desde otra computadora o desde el celular, y se puede usar el mouse y el teclado como si estuvieras ahí. Sirve para ayudar a quien atiende, revisar algo o actualizar el sistema sin ir al local.
+
+![Escritorio remoto de Chrome](img/12-escritorio-remoto.png)
+
+En la página **remotedesktop.google.com** hay dos opciones:
+
+1. **Acceder a mi computadora**: es la que se usa. Te conectás cuando quieras con un PIN, sin que nadie en el local tenga que aceptar.
+2. **Compartir mi pantalla**: para una ayuda puntual. Quien está en el local genera un código de un solo uso, te lo dicta y acepta la conexión. Sirve de respaldo si la opción 1 no anda.
+
+### Preparación (una sola vez, en la PC del negocio)
+
+1. En Chrome, entrá a **remotedesktop.google.com** con la cuenta de Google que vas a usar para conectarte y tocá **Acceder a mi computadora** (1).
+2. En **Configurar el acceso remoto**, tocá el botón azul de descarga, instalá lo que baja y aceptá los permisos de Windows.
+3. Poné un nombre, por ejemplo **La Celeste**, y un **PIN de 6 números o más**. Guardá el PIN en un lugar seguro.
+4. Para que la PC no se suspenda: *Configuración → Sistema → Energía* → "Suspender" en **Nunca** (con la PC enchufada).
+
+### Conectarse
+
+1. Desde tu computadora o celular (app **Escritorio remoto de Chrome**), entrá a **remotedesktop.google.com** con **la misma cuenta de Google** y tocá **Acceder a mi computadora** (1).
+2. Elegí **La Celeste**, que tiene que aparecer "En línea", y escribí el PIN.
+
+> - El acceso con PIN funciona **solo con la cuenta de Google con la que se configuró**. Para que otra persona pueda ayudar con su propia cuenta, se usa **Compartir mi pantalla** (2), o se repite la preparación con esa cuenta.
+> - Si la PC del negocio está apagada o suspendida, no se puede entrar.
+> - No compartas el PIN: con la cuenta y el PIN se controla la PC.
+
+---
+
+## 21. Actualizar desde otra computadora (SSH)
+
+Con el [Escritorio remoto](#20-conectarse-a-la-pc-del-negocio-desde-otra-computadora) alcanza para actualizar: entrás a la pantalla y hacés doble clic en `actualizar.bat`. Esta sección es una alternativa avanzada, para hacerlo por consola sin interrumpir a quien atiende.
+
+Se usan dos herramientas gratuitas:
 
 - **Servidor OpenSSH**, que viene con Windows: permite conectarse y escribir comandos en la PC del negocio.
 - **Tailscale**: conecta las dos computadoras de forma segura aunque estén en lugares distintos, sin tocar el router.
