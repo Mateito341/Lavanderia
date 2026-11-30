@@ -81,13 +81,7 @@ Doble clic en **`actualizar.bat`**. El script:
 
 Después se abre el sistema con el ícono.
 
-**Desde otra computadora:** con [Escritorio remoto de Chrome](https://remotedesktop.google.com) se entra a la pantalla de la PC del negocio y se hace doble clic en `actualizar.bat` (ver la sección 20 del [manual](docs/MANUAL.md#20-conectarse-a-la-pc-del-negocio-desde-otra-computadora)). Por consola, con el Servidor OpenSSH de Windows y [Tailscale](https://tailscale.com):
-
-```
-ssh usuario@pc-lavanderia "powershell -NoProfile -ExecutionPolicy Bypass -File C:\LaCeleste\actualizar.ps1"
-```
-
-La preparación paso a paso está en la sección 21 del [manual](docs/MANUAL.md#21-actualizar-desde-otra-computadora-ssh).
+**Desde otra computadora:** con [Escritorio remoto de Chrome](https://remotedesktop.google.com) se entra a la pantalla de la PC del negocio y se hace doble clic en `actualizar.bat`. La preparación está en la sección 20 del [manual](docs/MANUAL.md#20-conectarse-a-la-pc-del-negocio-desde-otra-computadora).
 
 ### Variables de entorno opcionales
 

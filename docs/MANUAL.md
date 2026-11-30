@@ -35,7 +35,6 @@ Este manual tiene dos partes:
 18. [Impresora y lector de códigos](#18-impresora-y-lector-de-códigos)
 19. [Problemas técnicos](#19-problemas-técnicos)
 20. [Conectarse a la PC del negocio desde otra computadora](#20-conectarse-a-la-pc-del-negocio-desde-otra-computadora)
-21. [Actualizar desde otra computadora (SSH)](#21-actualizar-desde-otra-computadora-ssh)
 
 ---
 
@@ -500,54 +499,8 @@ En la página **remotedesktop.google.com** hay dos opciones:
 1. Desde tu computadora o celular (app **Escritorio remoto de Chrome**), entrá a **remotedesktop.google.com** con **la misma cuenta de Google** y tocá **Acceder a mi computadora** (1).
 2. Elegí **La Celeste**, que tiene que aparecer "En línea", y escribí el PIN.
 
+Para **actualizar el sistema** a distancia: conectate, avisá a quien esté atendiendo y hacé doble clic en `actualizar.bat` ([sección 13](#13-actualizar-el-sistema)).
+
 > - El acceso con PIN funciona **solo con la cuenta de Google con la que se configuró**. Para que otra persona pueda ayudar con su propia cuenta, se usa **Compartir mi pantalla** (2), o se repite la preparación con esa cuenta.
 > - Si la PC del negocio está apagada o suspendida, no se puede entrar.
 > - No compartas el PIN: con la cuenta y el PIN se controla la PC.
-
----
-
-## 21. Actualizar desde otra computadora (SSH)
-
-Con el [Escritorio remoto](#20-conectarse-a-la-pc-del-negocio-desde-otra-computadora) alcanza para actualizar: entrás a la pantalla y hacés doble clic en `actualizar.bat`. Esta sección es una alternativa avanzada, para hacerlo por consola sin interrumpir a quien atiende.
-
-Se usan dos herramientas gratuitas:
-
-- **Servidor OpenSSH**, que viene con Windows: permite conectarse y escribir comandos en la PC del negocio.
-- **Tailscale**: conecta las dos computadoras de forma segura aunque estén en lugares distintos, sin tocar el router.
-
-### Preparación (una sola vez, en la PC del negocio)
-
-1. *Configuración → Sistema → Características opcionales → Agregar una característica* → buscá **Servidor OpenSSH** e instalalo.
-2. Abrí **PowerShell como administrador** (clic derecho en Inicio → *Terminal (Administrador)*) y ejecutá:
-
-        Start-Service sshd
-        Set-Service sshd -StartupType Automatic
-
-3. Instalá **Tailscale** (tailscale.com/download) e iniciá sesión. Hacé lo mismo en tu computadora, **con la misma cuenta**. Cada computadora recibe un nombre fijo, por ejemplo `pc-lavanderia`.
-4. *(Recomendado)* Entrar con una clave SSH en vez de la contraseña de Windows. Copiá tu clave pública (`id_ed25519.pub`) en la PC del negocio:
-    - si el usuario de Windows es **administrador**: en `C:\ProgramData\ssh\administrators_authorized_keys`;
-    - si no lo es: en `C:\Users\<usuario>\.ssh\authorized_keys`.
-
-> No abras el puerto 22 del router hacia internet: con Tailscale no hace falta, y es mucho más seguro.
-
-### Actualizar
-
-Desde tu computadora:
-
-```
-ssh <usuario>@pc-lavanderia "powershell -NoProfile -ExecutionPolicy Bypass -File C:\LaCeleste\actualizar.ps1"
-```
-
-Hace lo mismo que el doble clic en `actualizar.bat`: guarda una copia, descarga, cierra el sistema y actualiza. **Avisá en el local**, o hacelo fuera de horario, porque quien esté usando el sistema va a tener que volver a tocar el ícono.
-
-### Otros comandos útiles por SSH
-
-| Para… | Comando (después de `ssh <usuario>@pc-lavanderia`) |
-|---|---|
-| Ver si la copia de hoy se hizo | `cd C:\LaCeleste && .venv\Scripts\python.exe respaldo.py` |
-| Ver los últimos errores | `powershell Get-Content C:\LaCeleste\logs\servidor.log -Tail 30` |
-| Restaurar una copia | `cd C:\LaCeleste && .venv\Scripts\python.exe respaldo.py restaurar` |
-| Reiniciar la PC | `shutdown /r /t 0` |
-
-> El sistema no se puede **abrir** por SSH, porque se cerraría al desconectarte. Después de actualizar o reiniciar, quien esté en el local lo abre con el ícono.
-

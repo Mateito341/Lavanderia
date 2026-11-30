@@ -1,7 +1,7 @@
 # Actualiza La Celeste a la ultima version publicada en GitHub.
 # Antes guarda una copia de los datos. Se puede ejecutar:
 #   - con doble clic en actualizar.bat (en la PC del negocio)
-#   - por SSH:  powershell -NoProfile -ExecutionPolicy Bypass -File C:\LaCeleste\actualizar.ps1
+#   - desde la consola: powershell -NoProfile -ExecutionPolicy Bypass -File actualizar.ps1
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'   # la barra de progreso hace muy lenta la descarga
 $dir = Split-Path -Parent $MyInvocation.MyCommand.Path
