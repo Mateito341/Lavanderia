@@ -162,6 +162,7 @@ ok(c.post("/pedidos/1/pagado", data={"valor": "0"}), 302)
 # --- Ingresos por rango ---
 con = sqlite3.connect(DB)
 con.execute("UPDATE pedidos SET creado='2026-08-15 10:00:00' WHERE id=1")
+con.execute("UPDATE pedidos SET creado='2026-11-20 10:00:00' WHERE id<>1")  # fijo: no depende de la fecha de hoy
 con.commit()
 con.close()
 

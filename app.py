@@ -43,7 +43,7 @@ CATEGORIAS = [
 # Estanterías del local (tomadas del Google Form)
 UBICACIONES = [f"Estantería {n}" for n in range(1, 8)]
 
-# Tamaño del rollo de etiquetas de la RPT004 (203 dpi). El diseño se adapta solo.
+# Tamaño del rollo de etiquetas de la SCH-451B / 4B-2054TG (203 dpi). El diseño se adapta solo.
 ETIQUETA_ANCHO_MM = 80
 ETIQUETA_ALTO_MM = 50
 

@@ -239,6 +239,12 @@ Entrá a **Pedidos**. Fijate que en **Buscar por** diga **Nº de pedido** y que 
 **La etiqueta no sale o sale cortada.**
 En la ventana de impresión elegí la impresora de etiquetas, con márgenes en **Ninguno** y escala **100 %**. La configuración de la impresora está en la [sección 18](#18-impresora-y-lector-de-códigos).
 
+**La etiqueta sale en blanco.**
+La impresora quedó en modo "transferencia térmica". En *Preferencias de impresión* → pestaña *Material*, poné el método en **Térmica directa** (ver [sección 18](#18-impresora-y-lector-de-códigos)).
+
+**Se cortó internet y el wifi en todo el local.**
+Revisá que la impresora de etiquetas **no** tenga un cable de red enchufado al switch o al router. Si lo tiene, desenchufalo: la impresora va solo por USB.
+
 **La pantalla no muestra un cambio, o quedó "trabada".**
 Apretá **F5** en el teclado. Recarga la pantalla con los datos actualizados y no se pierde nada de lo guardado.
 
@@ -424,12 +430,15 @@ El sistema queda funcionando en segundo plano aunque se cierre la ventana. Para 
 
 ## 18. Impresora y lector de códigos
 
-**Impresora de etiquetas 3nStar RPT004:**
+**Impresora de etiquetas SCH TEC SCH-451B** (en Windows aparece como **4BARCODE 4B-2054TG**). Va conectada por **USB** a la PC del mostrador.
 
-1. Instalá el driver de Windows desde la web de 3nStar.
-2. En *Preferencias de impresión* del driver, configurá el tamaño de papel igual al rollo, **80 × 50 mm**, y los márgenes en 0.
+1. Instalá *Drivers by Seagull* desde la web de Seagull Scientific (seagullscientific.com → *Downloads* → *Printer Drivers*). Al instalar, elegí el modelo **4BARCODE 4B-2054TG** y el puerto **USB001**.
+2. En *Configuración → Impresoras y escáneres → 4B-2054TG → Preferencias de impresión*:
+    - pestaña *Preparar página* → **Nuevo...**: nombre "Lavanderia", tipo **Etiquetas troqueladas**, ancho **80 mm**, alto **50 mm**. Orientación **Vertical**;
+    - pestaña *Material* → método **Térmica directa**. La impresora se usa sin ribbon (cinta): si queda en "transferencia térmica", las etiquetas salen en blanco.
 3. La primera vez que imprimas una etiqueta desde el sistema, en la ventana de impresión elegí:
-    - la impresora RPT004;
+    - la impresora **4BARCODE 4B-2054TG**;
+    - tamaño de papel **Lavanderia**;
     - márgenes **Ninguno**;
     - escala **100 %**;
     - sin "encabezados y pies de página".
@@ -437,6 +446,8 @@ El sistema queda funcionando en segundo plano aunque se cierre la ventana. Para 
     El sistema recuerda estos ajustes para las próximas veces.
 
 4. Si el rollo es de otro tamaño, hay que cambiarlo en el sistema (`ETIQUETA_ANCHO_MM` y `ETIQUETA_ALTO_MM` en `app.py`).
+
+> ⚠️ **No enchufes la impresora al switch o al router con el cable de red.** Su IP de fábrica choca con la red del local y deja a todos sin internet ni wifi. Por USB anda perfecto. Si algún día hace falta usarla por red, primero hay que cambiarle la IP.
 
 **Lector de códigos Gadmic CODBAR04:** funciona como un teclado USB y no hace falta instalar nada. Lee el número de la etiqueta y aprieta Enter solo. Si al escanear aparece el número pero no se abre el pedido, el lector no está mandando el Enter: se configura escaneando el código "Add CR/Enter suffix" de su manual.
 

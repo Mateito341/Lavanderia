@@ -91,14 +91,20 @@ Después se abre el sistema con el ícono.
 
 ## Hardware
 
-**Impresora 3nStar RPT004 (etiquetas térmicas):**
+**Impresora SCH TEC SCH-451B (etiquetas térmicas, 203 dpi):**
 
-1. Instalar el driver de Windows desde la web de 3nStar.
-2. En *Preferencias de impresión* del driver, configurar el tamaño de papel igual al rollo (**80 × 50 mm**) y márgenes en 0.
-3. La primera vez que imprimas desde el navegador, elegí la RPT004, márgenes **Ninguno**, escala **100 %** y desactivá "encabezados y pies de página". Chrome recuerda estos ajustes.
+Windows la reconoce como **4BARCODE 4B-2054TG**. Se conecta por **USB**.
+
+1. Instalar *Drivers by Seagull* desde [seagullscientific.com](https://www.seagullscientific.com/downloads/printer-drivers/) (modelo **4BARCODE 4B-2054TG**, puerto **USB001**).
+2. En *Preferencias de impresión* del driver:
+   - *Preparar página* → **Nuevo...**: material "Lavanderia", tipo **Etiquetas troqueladas**, **80 × 50 mm**. Orientación **Vertical**.
+   - *Material* → método **Térmica directa**. Se usa sin ribbon: si queda en "transferencia térmica", las etiquetas salen en blanco.
+3. La primera vez que imprimas desde el navegador, elegí la **4BARCODE 4B-2054TG**, tamaño de papel **Lavanderia**, márgenes **Ninguno**, escala **100 %** y desactivá "encabezados y pies de página". Chrome recuerda estos ajustes.
 4. Si el rollo es de otro tamaño, cambiá `ETIQUETA_ANCHO_MM` / `ETIQUETA_ALTO_MM`.
 
-(Opcional) Para imprimir sin el cuadro de diálogo, abrí Chrome con `--kiosk-printing` y dejá la RPT004 como impresora predeterminada.
+> ⚠️ **No conectar la impresora a la red (puerto LAN)** sin cambiarle antes la IP: su IP de fábrica choca con la red del local y deja a todos sin internet. Por USB funciona sin problemas.
+
+(Opcional) Para imprimir sin el cuadro de diálogo, abrí Chrome con `--kiosk-printing` y dejá la 4B-2054TG como impresora predeterminada.
 
 **Pistola Gadmic CODBAR04:** funciona como un teclado USB. No hace falta instalar nada: "escribe" el número y aprieta Enter. Viene configurada para enviar Enter al final y leer Code128 (es la configuración de fábrica más común). Si no envía Enter, se configura escaneando el código "Add CR/Enter suffix" del manual.
 
